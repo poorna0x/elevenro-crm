@@ -36,7 +36,7 @@ export const ADS_OFFER_CATEGORIES: AdsOfferCategory[] = [
     id: 'install',
     label: 'Installation & Uninstallation',
     sectionTitle: 'Installation & Uninstallation',
-    image: '/offer/cat-install.jpg?v=3',
+    image: '/offer/cat-install.jpg?v=4',
   },
 ];
 
@@ -71,7 +71,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Leak check and basic user briefing after install',
       'Extra plumbing or wiring quoted separately',
     ],
-    image: '/offer/install.jpg?v=3',
+    image: '/offer/install.jpg?v=4',
     serviceType: 'RO',
     service: 'Installation',
   },
@@ -88,7 +88,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Caps and seals left secure after removal',
       'Reinstallation at another address is a separate booking',
     ],
-    image: '/offer/uninstall.jpg?v=3',
+    image: '/offer/uninstall.jpg?v=4',
     serviceType: 'RO',
     service: 'Un-Installation',
   },
