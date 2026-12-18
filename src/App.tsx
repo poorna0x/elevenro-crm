@@ -38,6 +38,7 @@ const DeferredPerformanceMonitor = () => {
 
 // Lazy load heavy components for better performance
 const Booking = lazy(() => import("./pages/Booking"));
+const AdsOfferBook = lazy(() => import("./pages/AdsOfferBook"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
@@ -99,6 +100,9 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/book" element={<Booking />} />
                 <Route path="/booking" element={<Navigate to="/book" replace />} />
+                {/* Google Ads landing — separate offer prices; main site keeps ₹399/₹499 */}
+                <Route path="/offer" element={<AdsOfferBook />} />
+                <Route path="/gads" element={<Navigate to="/offer" replace />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/privacy-request" element={<PrivacyDataRequestPage />} />
                 <Route path="/terms-of-service" element={<TermsOfService />} />

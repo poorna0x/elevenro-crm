@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { openPublicPhoneCall } from '@/lib/publicPhone';
+import { trackBookConversionOnce } from '@/lib/googleAnalytics';
 import Header from '@/components/Header';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -170,6 +171,8 @@ interface FormData {
 }
 
 const Booking: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const prefillAppliedRef = useRef(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [locationTipPopupOpen, setLocationTipPopupOpen] = useState(false);
   const hasShownLocationTipRef = useRef(false);
@@ -320,6 +323,56 @@ const Booking: React.FC = () => {
     description: '',
     images: []
   });
+
+  // Prefill from Google Ads offer page: /book?serviceType=RO&service=Repair&from=offer
+  useEffect(() => {
+    if (prefillAppliedRef.current) return;
+    const rawType = (searchParams.get('serviceType') || '').toUpperCase();
+    const serviceType = rawType === 'SOFTENER' ? 'SOFTENER' : rawType === 'RO' ? 'RO' : null;
+    const service = (searchParams.get('service') || '').trim();
+    if (!serviceType && !service) return;
+
+    const allowed: Record<'RO' | 'SOFTENER', string[]> = {
+      RO: [
+        'Service',
+        'Installation',
+        'Reinstallation',
+        'Return Complaint',
+        'AMC Service',
+        'New Purifier Installation',
+        'Un-Installation',
+        'Repair',
+        'General Maintenance',
+        'Full Filter Change',
+        'Inspection',
+        'Other',
+      ],
+      SOFTENER: [
+        'Installation',
+        'Reinstallation',
+        'Un-Installation',
+        'General Service',
+        'Resin Change',
+        'Inspection',
+        'Other',
+      ],
+    };
+
+    const nextType = serviceType || 'RO';
+    const nextService =
+      service && allowed[nextType].includes(service) ? service : formData.service;
+
+    prefillAppliedRef.current = true;
+    setFormData((prev) => ({
+      ...prev,
+      serviceType: nextType,
+      ...(nextService ? { service: nextService } : {}),
+    }));
+    if (service && allowed[nextType].includes(service)) {
+      setCurrentStep(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bookingSucceededRef = useRef(false);
@@ -2016,6 +2069,10 @@ const Booking: React.FC = () => {
       
       setShowSuccessLoader(false);
       setShowConfirmation(true);
+      trackBookConversionOnce({
+        service: formData.service === 'Other' ? formData.customService : formData.service,
+        serviceType: formData.serviceType,
+      });
       // Show toast notification immediately
       toast.success('Booking confirmed successfully!', {
         description: 'You will receive a confirmation email shortly. Please check your spam folder if you don\'t see it.',

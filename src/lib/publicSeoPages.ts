@@ -253,6 +253,17 @@ const STATIC_PAGE_SEO: Record<string, Partial<Record<PublicSiteKey, RouteSeo>>> 
       description: 'Book home RO, commercial 25/50/500/1000 LPH plant or new water softener installation. Bengaluru and up to 250 km. Call 9880693311.',
     },
   },
+  '/offer': {
+    hydrogenro: {
+      title: 'RO Service Offer | Book Online',
+      description: 'Book RO water purifier check-up, repair or installation online.',
+    },
+    elevenro: {
+      title: 'RO Service from ₹199 | Same-Day Booking Offer | Eleven RO',
+      description:
+        'Google offer: RO check-up and repair from ₹199, installation from ₹399. Same-day slots in Bengaluru. Parts extra if needed. Book online or call 9880693311.',
+    },
+  },
   '/contact': {
     hydrogenro: {
       title: 'Contact Hydrogen RO | RO Service Bengaluru | +91-8884944288',
@@ -487,6 +498,7 @@ export function getAllIndexablePaths(): string[] {
     '/services',
     '/service-areas',
     '/book',
+    '/offer',
     '/about',
     '/contact',
     '/blog',
