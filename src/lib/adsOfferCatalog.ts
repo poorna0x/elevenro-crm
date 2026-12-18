@@ -98,7 +98,7 @@ export type AdsOfferBrand = { id: string; name: string; image: string };
 
 /** Brands ElevenRO services — logo tiles above FAQs (matches soft brand strip). */
 export const ADS_OFFER_BRANDS_SERVICED: AdsOfferBrand[] = [
-  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.svg?v=5' },
+  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.svg?v=6' },
   { id: 'kent', name: 'Kent', image: '/offer/brands/kent.svg?v=4' },
   { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.png?v=4' },
   { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.png?v=4' },
