@@ -25,15 +25,13 @@ import {
 } from '@/lib/adsOfferCatalog';
 import { cn } from '@/lib/utils';
 
-/** Marketplace accent (Ads landing only) — brand mark stays ElevenRO blue */
-const ACCENT = '#6B46C1';
-const ACCENT_SOFT = '#F3EEFF';
-const ACCENT_DEEP = '#553C9A';
-const BRAND = '#0284C7';
-const INK = '#111827';
-const MUTED = '#6B7280';
-const LINE = '#E5E7EB';
-const SURFACE = '#F8FAFC';
+/** Minimal black marketplace palette for /offer */
+const ACCENT = '#0A0A0A';
+const ACCENT_SOFT = '#F4F4F5';
+const INK = '#0A0A0A';
+const MUTED = '#71717A';
+const LINE = '#E4E4E7';
+const SURFACE = '#FAFAFA';
 const OFFER_FONT =
   '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -64,10 +62,10 @@ function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
     <span className="inline-flex items-center gap-2.5">
       <span
         className={cn(
-          'inline-flex items-center justify-center rounded-xl shadow-sm',
+          'inline-flex items-center justify-center rounded-xl',
           box
         )}
-        style={{ backgroundColor: BRAND }}
+        style={{ backgroundColor: ACCENT }}
       >
         <Droplets className={cn(drop, 'text-white')} strokeWidth={2.25} />
       </span>
@@ -233,63 +231,56 @@ export default function AdsOfferBook() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
-        {/* Mobile hero — compact conversion strip */}
+        {/* Mobile hero — minimal */}
         <section
-          className="mb-5 overflow-hidden rounded-3xl p-4 text-white lg:hidden"
-          style={{
-            background: `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DEEP} 55%, #312E81 100%)`,
-          }}
+          className="mb-5 rounded-3xl border bg-white p-4 lg:hidden"
+          style={{ borderColor: LINE }}
         >
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/80">
-            Limited Ads offer · Bangalore
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: MUTED }}>
+            Bangalore
           </p>
           <h1 className="mt-1.5 text-[22px] font-extrabold leading-tight tracking-[-0.03em]">
             Water purifier service from ₹199
           </h1>
-          <p className="mt-1.5 text-[13px] leading-snug text-white/85">
+          <p className="mt-1.5 text-[13px] leading-snug" style={{ color: MUTED }}>
             Trained technicians · Parts quoted before work · Book in 2 minutes
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+            <span
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{ backgroundColor: ACCENT_SOFT, color: INK }}
+            >
               Check-up ₹199
             </span>
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+            <span
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{ backgroundColor: ACCENT_SOFT, color: INK }}
+            >
               Install ₹399
             </span>
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+            <span
+              className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+              style={{ backgroundColor: ACCENT_SOFT, color: INK }}
+            >
               Uninstall ₹199
             </span>
           </div>
         </section>
 
-        {/* Desktop hero — wider brand + trust */}
+        {/* Desktop hero — black + white */}
         <section className="mb-8 hidden lg:block">
           <div
-            className="relative overflow-hidden rounded-[1.75rem] border bg-white p-8"
+            className="overflow-hidden rounded-[1.75rem] border bg-white p-8"
             style={{ borderColor: LINE }}
           >
-            <div
-              className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-30"
-              style={{ background: ACCENT_SOFT }}
-            />
-            <div
-              className="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full opacity-40"
-              style={{ background: '#E0F2FE' }}
-            />
-            <div className="relative grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-center gap-10">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-center gap-10">
               <div>
-                <p
-                  className="text-[12px] font-bold uppercase tracking-[0.16em]"
-                  style={{ color: ACCENT }}
-                >
-                  ElevenRO · Google Ads offer
-                </p>
-                <h1 className="mt-2 max-w-xl text-[2.15rem] font-extrabold leading-[1.15] tracking-[-0.035em]">
+                <h1 className="max-w-xl text-[2.15rem] font-extrabold leading-[1.15] tracking-[-0.035em]">
                   Water purifier service &amp; repair in Bangalore
                 </h1>
                 <p className="mt-3 max-w-lg text-[15px] leading-relaxed" style={{ color: MUTED }}>
-                  Pick a check-up, wall install or uninstall. Clear offer prices, trained
-                  technicians, and checkout on this page — no bounce to another form.
+                  Pick a check-up, wall install or uninstall. Clear prices, trained
+                  technicians, and checkout on this page.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <TrustPill icon={Clock3} label="Same-day slots" />
@@ -299,16 +290,14 @@ export default function AdsOfferBook() {
                 </div>
               </div>
               <div
-                className="rounded-3xl p-6 text-white shadow-lg"
-                style={{
-                  background: `linear-gradient(160deg, ${ACCENT} 0%, ${ACCENT_DEEP} 100%)`,
-                }}
+                className="rounded-3xl p-6 text-white"
+                style={{ backgroundColor: ACCENT }}
               >
-                <p className="text-[13px] font-semibold text-white/80">Starts from</p>
+                <p className="text-[13px] font-medium text-white/70">Starts from</p>
                 <p className="mt-1 text-[3.25rem] font-extrabold leading-none tracking-[-0.04em]">
                   ₹199
                 </p>
-                <p className="mt-2 text-[14px] text-white/85">
+                <p className="mt-2 text-[14px] text-white/75">
                   Check-up · Install ₹399 · Uninstall ₹199
                 </p>
                 <button
@@ -318,7 +307,7 @@ export default function AdsOfferBook() {
                       .getElementById('offer-services')
                       ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }
-                  className="mt-5 w-full rounded-2xl bg-white py-3.5 text-[15px] font-extrabold shadow-sm transition hover:bg-slate-50"
+                  className="mt-5 w-full rounded-2xl bg-white py-3.5 text-[15px] font-extrabold transition hover:bg-zinc-100"
                   style={{ color: ACCENT }}
                 >
                   Choose a service
@@ -674,7 +663,7 @@ export default function AdsOfferBook() {
                 })}
               </div>
               <p className="mt-4 text-center text-[11px] lg:text-xs" style={{ color: MUTED }}>
-                Offer page pricing for Google Ads. Standard website rates stay ₹399 / ₹499.
+                Offer pricing on this page. Standard website rates stay ₹399 / ₹499.
               </p>
             </section>
           </section>

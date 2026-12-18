@@ -35,10 +35,10 @@ import {
 } from '@/lib/adsOfferCatalog';
 import { cn } from '@/lib/utils';
 
-const ACCENT = '#6B46C1';
-const INK = '#1D1D1F';
-const MUTED = '#6E6E73';
-const LINE = '#E5E5EA';
+const ACCENT = '#0A0A0A';
+const INK = '#0A0A0A';
+const MUTED = '#71717A';
+const LINE = '#E4E4E7';
 const OFFER_FONT =
   '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -250,7 +250,7 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
         service: service.service,
         brand: 'Not specified',
         model: 'Not specified',
-        description: `Google Ads offer checkout · ${service.title} · ${service.priceLabel} ${formatAdsInr(service.priceInr)}`,
+        description: `Offer checkout · ${service.title} · ${service.priceLabel} ${formatAdsInr(service.priceInr)}`,
         service_address: bookingServiceAddress,
         service_location: bookingServiceLocation,
         scheduled_date: serviceDate,
