@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Menu, Star, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Search,
+  ShoppingCart,
+  X,
+} from 'lucide-react';
 import { markWebsiteBookDoor } from '@/lib/websiteBookingDoor';
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
   ADS_OFFER_CATEGORIES,
+  ADS_OFFER_FAQS,
   ADS_OFFER_SERVICES,
   buildAdsBookUrl,
   formatAdsInr,
@@ -13,58 +21,49 @@ import {
 } from '@/lib/adsOfferCatalog';
 import { cn } from '@/lib/utils';
 
-const TONE_BG: Record<AdsOfferService['imageTone'], string> = {
-  slate: 'from-slate-200 to-slate-100',
-  sky: 'from-sky-100 to-slate-50',
-  teal: 'from-teal-100 to-sky-50',
-};
+/** CivyTown-style accent for this Ads landing only */
+const ACCENT = '#6B46C1';
+const ACCENT_SOFT = '#F3EEFF';
+const INK = '#1D1D1F';
+const MUTED = '#6E6E73';
+const LINE = '#E5E5EA';
 
-function ServiceThumb({ service }: { service: AdsOfferService }) {
-  return (
-    <div
-      className={cn(
-        'h-[88px] w-[88px] shrink-0 rounded-xl bg-gradient-to-br overflow-hidden relative border border-black/5',
-        TONE_BG[service.imageTone]
-      )}
-      aria-hidden
-    >
-      <div className="absolute inset-3 rounded-lg bg-white/70 shadow-sm border border-slate-200/80 flex items-center justify-center">
-        <div className="h-10 w-7 rounded-md bg-slate-700/90 relative">
-          <div className="absolute inset-x-1 top-1 h-2 rounded-sm bg-sky-300/80" />
-          <div className="absolute inset-x-1.5 bottom-1.5 space-y-0.5">
-            <div className="h-0.5 rounded bg-slate-400/80" />
-            <div className="h-0.5 rounded bg-slate-400/60" />
-            <div className="h-0.5 rounded bg-slate-400/40" />
+function CategoryTileArt({ id }: { id: AdsOfferCategoryId }) {
+  if (id === 'repair') {
+    return (
+      <div className="relative h-full w-full bg-gradient-to-br from-slate-100 to-white p-2">
+        <div className="absolute left-2 top-2 h-12 w-9 rounded-md bg-white shadow-sm border border-slate-200">
+          <div className="mx-1 mt-1 h-2 rounded-sm bg-sky-200" />
+          <div className="mx-1.5 mt-2 space-y-1">
+            <div className="h-1 rounded bg-slate-300" />
+            <div className="h-1 rounded bg-slate-200" />
           </div>
         </div>
+        <div className="absolute bottom-2 right-2 h-8 w-6 rounded bg-sky-100 border border-sky-200" />
+        <div className="absolute bottom-3 right-9 h-5 w-5 rounded-full bg-amber-100 border border-amber-200" />
       </div>
+    );
+  }
+  return (
+    <div className="relative h-full w-full bg-gradient-to-br from-slate-100 to-white p-2">
+      <div className="absolute left-3 top-2 h-11 w-8 rounded-md bg-slate-700/90">
+        <div className="mx-1 mt-1 h-2 rounded-sm bg-sky-300/70" />
+      </div>
+      <div className="absolute bottom-2 right-2 h-7 w-10 rounded border border-dashed border-slate-400 bg-white/80" />
     </div>
   );
 }
 
-function CategoryIcon({ id, active }: { id: AdsOfferCategoryId; active: boolean }) {
+function ServicePhoto({ title }: { title: string }) {
   return (
-    <div
-      className={cn(
-        'h-16 w-16 rounded-2xl border flex items-center justify-center transition-colors',
-        active ? 'border-sky-400 bg-sky-50' : 'border-slate-200 bg-white'
-      )}
-    >
-      {id === 'repair' ? (
-        <div className="relative h-9 w-8">
-          <div className="absolute inset-x-1 top-0 h-8 rounded-md bg-slate-600" />
-          <div className="absolute -right-0.5 bottom-0 h-5 w-5 rounded-full bg-sky-500 flex items-center justify-center text-[10px] text-white font-bold">
-            🔧
-          </div>
-        </div>
-      ) : (
-        <div className="relative h-9 w-8">
-          <div className="absolute inset-x-1 top-0 h-8 rounded-md bg-slate-600" />
-          <div className="absolute -right-0.5 bottom-0 h-5 w-5 rounded-full bg-sky-500 flex items-center justify-center text-[10px] text-white font-bold">
-            ↻
-          </div>
-        </div>
-      )}
+    <div className="relative h-[7.5rem] w-[7.5rem] shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[8.25rem] sm:w-[8.25rem]">
+      <img
+        src="/hero-water.jpg"
+        alt=""
+        className="h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+      <span className="sr-only">{title}</span>
     </div>
   );
 }
@@ -72,246 +71,422 @@ function CategoryIcon({ id, active }: { id: AdsOfferCategoryId; active: boolean 
 export default function AdsOfferBook() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [cart, setCart] = useState<AdsOfferService | null>(null);
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
 
-  const section = useMemo(
-    () => ADS_OFFER_CATEGORIES.find((c) => c.id === activeCategory)!,
-    [activeCategory]
-  );
-
-  const services = useMemo(
-    () => ADS_OFFER_SERVICES.filter((s) => s.categoryId === activeCategory),
-    [activeCategory]
-  );
+  const visibleSections = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q) {
+      return [
+        {
+          id: 'search' as const,
+          sectionTitle: 'Search results',
+          items: ADS_OFFER_SERVICES.filter(
+            (s) =>
+              s.title.toLowerCase().includes(q) ||
+              s.summary.toLowerCase().includes(q)
+          ),
+        },
+      ];
+    }
+    const all = ADS_OFFER_CATEGORIES.map((cat) => ({
+      id: cat.id,
+      sectionTitle: cat.sectionTitle,
+      items: ADS_OFFER_SERVICES.filter((s) => s.categoryId === cat.id),
+    }));
+    const selected = all.filter((s) => s.id === activeCategory);
+    const rest = all.filter((s) => s.id !== activeCategory);
+    return [...selected, ...rest];
+  }, [activeCategory, query]);
 
   const handleAdd = (service: AdsOfferService) => {
+    setCart(service);
+    trackBookStart(service.service);
+  };
+
+  const handleBook = (service: AdsOfferService) => {
     markWebsiteBookDoor();
     trackBookStart(service.service);
     navigate(buildAdsBookUrl(service));
   };
 
+  const detailsService = detailsId
+    ? ADS_OFFER_SERVICES.find((s) => s.id === detailsId) || null
+    : null;
+
   return (
-    <div className="min-h-screen bg-[#f7f8fa] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <img
-              src="/elevenrofulloogo.webp"
-              alt="Eleven RO"
-              className="h-8 w-auto max-w-[140px] object-contain"
-            />
-          </Link>
-          <a
-            href="tel:+919880693311"
-            className="text-sm font-semibold text-sky-600 hover:text-sky-700"
+    <div className="min-h-screen bg-white text-[color:var(--ink)]" style={{ ['--ink' as string]: INK }}>
+      {/* Mobile header */}
+      <header className="sticky top-0 z-40 border-b bg-white lg:hidden" style={{ borderColor: LINE }}>
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+          <Link
+            to="/"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
+            style={{ borderColor: LINE }}
+            aria-label="Go back"
           >
-            Call
+            <ArrowLeft className="h-4 w-4" style={{ color: INK }} />
+          </Link>
+          <img src="/elevenrofulloogo.webp" alt="Eleven RO" className="h-7 w-auto max-w-[130px] object-contain" />
+          <button
+            type="button"
+            onClick={() => setSearchOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
+            style={{ borderColor: LINE }}
+            aria-label="Search"
+          >
+            <Search className="h-4 w-4" style={{ color: INK }} />
+          </button>
+        </div>
+        {searchOpen && (
+          <div className="border-t px-4 py-3" style={{ borderColor: LINE }}>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for water purifier service"
+              className="w-full rounded-full border px-4 py-2.5 text-sm outline-none focus:ring-2"
+              style={{ borderColor: LINE, ['--tw-ring-color' as string]: ACCENT }}
+              autoFocus
+            />
+          </div>
+        )}
+      </header>
+
+      {/* Desktop header */}
+      <header className="sticky top-0 z-40 hidden border-b bg-white lg:block" style={{ borderColor: LINE }}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
+          <Link to="/" className="shrink-0">
+            <img src="/elevenrofulloogo.webp" alt="Eleven RO" className="h-8 w-auto object-contain" />
+          </Link>
+          <div className="relative mx-auto flex w-full max-w-xl items-center">
+            <Search className="pointer-events-none absolute left-4 h-4 w-4" style={{ color: ACCENT }} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for water purifier service"
+              className="w-full rounded-full border bg-white py-2.5 pl-11 pr-12 text-sm outline-none focus:ring-2"
+              style={{ borderColor: LINE, ['--tw-ring-color' as string]: ACCENT }}
+            />
+            <button
+              type="button"
+              className="absolute right-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full"
+              style={{ backgroundColor: ACCENT_SOFT, color: ACCENT }}
+              aria-label="Search"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+          <a href="tel:+919880693311" className="shrink-0 text-sm font-semibold" style={{ color: ACCENT }}>
+            Call 9880693311
           </a>
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 pb-28 pt-4">
-        {/* Hero — Urban Company style */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 via-white to-sky-50 border border-slate-200/80 shadow-sm">
-          <div className="absolute inset-0">
-            <img
-              src="/hero-water.jpg"
-              alt=""
-              className="h-full w-full object-cover opacity-35"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/40" />
-          </div>
-          <div className="relative px-5 py-8 sm:py-10">
-            <h1 className="text-3xl sm:text-[2.15rem] font-bold tracking-tight leading-tight">
-              Back to{' '}
-              <span className="text-sky-600">Clean Water</span>
-            </h1>
-            <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-white">
-                <Check className="h-3 w-3" strokeWidth={3} />
-              </span>
-              Professional Water Purifier Service
-            </p>
-            <p className="mt-2 text-xs text-slate-500">
-              Google offer pricing · parts extra if required
-            </p>
-          </div>
-        </section>
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
+        {/* Mobile title */}
+        <h1
+          className="mb-4 text-[18px] font-semibold leading-snug lg:hidden"
+          style={{ color: INK }}
+        >
+          Water Purifier Service &amp; Repair in Bangalore
+        </h1>
 
-        {/* Category tiles */}
-        <section className="mt-5 flex gap-4 overflow-x-auto pb-1">
-          {ADS_OFFER_CATEGORIES.map((cat) => {
-            const active = cat.id === activeCategory;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(cat.id);
-                  setExpandedId(null);
-                }}
-                className="flex w-[7.5rem] shrink-0 flex-col items-center gap-2 text-center"
-              >
-                <CategoryIcon id={cat.id} active={active} />
-                <span
-                  className={cn(
-                    'text-xs leading-snug',
-                    active ? 'font-semibold text-slate-900' : 'text-slate-500'
-                  )}
-                >
-                  {cat.label}
-                </span>
-              </button>
-            );
-          })}
-        </section>
+        <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8 lg:items-start">
+          {/* Left column (desktop) / category strip (mobile) */}
+          <aside className="lg:sticky lg:top-24 lg:space-y-4">
+            <section
+              className="rounded-2xl border bg-white p-4 lg:p-5"
+              style={{ borderColor: LINE }}
+            >
+              <h2 className="mb-3 text-base font-semibold" style={{ color: INK }}>
+                Choose a Service Type
+              </h2>
+              <div className="flex gap-4 overflow-x-auto pb-1 lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible">
+                {ADS_OFFER_CATEGORIES.map((cat) => {
+                  const active = cat.id === activeCategory && !query.trim();
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat.id);
+                        setQuery('');
+                        document
+                          .getElementById(`offer-section-${cat.id}`)
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="flex w-[7.25rem] shrink-0 flex-col items-center gap-2 text-center lg:w-auto"
+                    >
+                      <div
+                        className={cn(
+                          'h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl border-2 bg-white lg:h-24 lg:w-full',
+                          active ? 'border-black' : 'border-transparent'
+                        )}
+                        style={{ boxShadow: active ? 'none' : `inset 0 0 0 1px ${LINE}` }}
+                      >
+                        <CategoryTileArt id={cat.id} />
+                      </div>
+                      <span
+                        className={cn(
+                          'text-[12px] leading-snug lg:text-[13px]',
+                          active ? 'font-semibold' : 'font-medium'
+                        )}
+                        style={{ color: INK }}
+                      >
+                        {cat.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-        {/* Service list */}
-        <section className="mt-6" id={`ads-section-${activeCategory}`}>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-3">
-            {section.sectionTitle}
-          </h2>
-
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-100">
-            {services.map((service) => {
-              const expanded = expandedId === service.id;
-              const visibleBullets = expanded ? service.bullets : service.bullets.slice(0, 2);
-              return (
-                <article key={service.id} className="p-4 sm:p-5">
-                  <div className="flex gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
-                        {service.title}
-                      </h3>
-                      <p className="mt-1.5 flex items-center gap-1 text-sm text-slate-600">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        <span>
-                          {service.rating.toFixed(1)} ({service.reviewCount.toLocaleString('en-IN')}{' '}
-                          reviews)
+            {/* Desktop cart */}
+            <section
+              className="hidden rounded-2xl border bg-white p-5 lg:block"
+              style={{ borderColor: LINE }}
+            >
+              <h2 className="mb-4 text-base font-semibold" style={{ color: INK }}>
+                Your Cart
+              </h2>
+              {!cart ? (
+                <div className="flex flex-col items-center gap-2 py-8 text-center">
+                  <ShoppingCart className="h-6 w-6" style={{ color: INK }} />
+                  <p className="text-sm" style={{ color: MUTED }}>
+                    No items in your cart
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold" style={{ color: INK }}>
+                        {cart.title}
+                      </p>
+                      <p className="mt-1 text-sm" style={{ color: MUTED }}>
+                        {cart.priceLabel}{' '}
+                        <span className="font-semibold" style={{ color: INK }}>
+                          {formatAdsInr(cart.priceInr)}
                         </span>
                       </p>
-                      <p className="mt-2 text-sm text-slate-800">
-                        <span className="font-bold">{formatAdsInr(service.priceInr)}</span>
-                        <span className="text-slate-400"> · </span>
-                        <span className="text-slate-600">{service.durationMins} mins</span>
-                      </p>
                     </div>
-                    <ServiceThumb service={service} />
+                    <button
+                      type="button"
+                      onClick={() => setCart(null)}
+                      className="rounded-full p-1 hover:bg-slate-50"
+                      aria-label="Remove"
+                    >
+                      <X className="h-4 w-4" style={{ color: MUTED }} />
+                    </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleBook(cart)}
+                    className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white"
+                    style={{ backgroundColor: ACCENT }}
+                  >
+                    Book now
+                  </button>
+                </div>
+              )}
+            </section>
+          </aside>
 
-                  <div className="mt-3 border-t border-dashed border-slate-200 pt-3 flex gap-3">
-                    <div className="min-w-0 flex-1">
-                      <ul className="space-y-1.5 text-sm text-slate-600">
-                        {visibleBullets.map((line) => (
-                          <li key={line} className="flex gap-2">
-                            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {service.bullets.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId(expanded ? null : service.id)
-                          }
-                          className="mt-2 inline-flex items-center text-sm font-medium text-sky-600"
-                        >
-                          {expanded ? 'Show less' : 'Show more'}
-                          <ChevronRight
-                            className={cn(
-                              'h-4 w-4 transition-transform',
-                              expanded && 'rotate-90'
-                            )}
-                          />
-                        </button>
+          {/* Services column */}
+          <section className="mt-6 space-y-8 lg:mt-0">
+            <h1
+              className="mb-2 hidden text-2xl font-semibold tracking-tight lg:block"
+              style={{ color: INK }}
+            >
+              Water Purifier Service &amp; Repair in Bangalore
+            </h1>
+
+            {visibleSections.map((sec) => (
+              <div key={String(sec.id)} id={`offer-section-${sec.id}`} className="scroll-mt-28">
+                <h2 className="mb-3 text-xl font-semibold" style={{ color: INK }}>
+                  {sec.sectionTitle}
+                </h2>
+                <div
+                  className="divide-y overflow-visible rounded-2xl border bg-white"
+                  style={{ borderColor: LINE }}
+                >
+                  {sec.items.length === 0 ? (
+                    <p className="p-5 text-sm" style={{ color: MUTED }}>
+                      No services match your search.
+                    </p>
+                  ) : (
+                    sec.items.map((service) => (
+                      <article key={service.id} className="overflow-visible p-4 pb-7 sm:p-5 sm:pb-8">
+                        <div className="flex gap-3 sm:gap-4">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-[15px] font-semibold leading-snug sm:text-base" style={{ color: INK }}>
+                              {service.title}
+                            </h3>
+                            <p className="mt-2 text-sm" style={{ color: MUTED }}>
+                              {service.priceLabel}{' '}
+                              <span className="font-semibold" style={{ color: INK }}>
+                                {formatAdsInr(service.priceInr)}
+                              </span>
+                            </p>
+                            <p className="mt-2 text-sm leading-relaxed" style={{ color: MUTED }}>
+                              • {service.summary}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setDetailsId(service.id)}
+                              className="mt-2 text-[13px] font-semibold"
+                              style={{ color: ACCENT }}
+                            >
+                              View details
+                            </button>
+                          </div>
+
+                          <div className="relative shrink-0 pb-2">
+                            <ServicePhoto title={service.title} />
+                            <button
+                              type="button"
+                              onClick={() => handleAdd(service)}
+                              className="absolute -bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-lg border bg-white px-4 py-1.5 text-[13px] font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                              style={{ borderColor: LINE, color: ACCENT }}
+                              aria-label={`Add ${service.title}`}
+                            >
+                              {cart?.id === service.id ? 'Added' : 'Add'}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {/* FAQ */}
+            <section className="pt-2">
+              <h2 className="mb-3 text-xl font-semibold" style={{ color: INK }}>
+                Frequently Asked Questions
+              </h2>
+              <div className="divide-y rounded-2xl border bg-white" style={{ borderColor: LINE }}>
+                {ADS_OFFER_FAQS.map((faq, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={faq.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? null : idx)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
+                      >
+                        <span className="text-sm font-semibold sm:text-[15px]" style={{ color: INK }}>
+                          {faq.q}
+                        </span>
+                        <ChevronDown
+                          className={cn('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')}
+                          style={{ color: MUTED }}
+                        />
+                      </button>
+                      {open && (
+                        <p className="px-4 pb-4 text-sm leading-relaxed sm:px-5" style={{ color: MUTED }}>
+                          {faq.a}
+                        </p>
                       )}
                     </div>
-                    <ButtonAdd onClick={() => handleAdd(service)} />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        <p className="mt-4 text-center text-xs text-slate-500">
-          Standard website pricing stays ₹399 / ₹499. This page is for Google Ads offers only.
-        </p>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-center text-xs" style={{ color: MUTED }}>
+                Offer page pricing for Google Ads. Standard website rates stay ₹399 / ₹499.
+              </p>
+            </section>
+          </section>
+        </div>
       </main>
 
-      {/* Floating menu */}
-      <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center pointer-events-none">
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/30"
+      {/* Mobile sticky cart bar */}
+      {cart && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t bg-white px-4 py-3 lg:hidden"
+          style={{
+            borderColor: LINE,
+            paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+          }}
         >
-          <Menu className="h-4 w-4" />
-          Menu
-        </button>
-      </div>
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold" style={{ color: INK }}>
+                {cart.title}
+              </p>
+              <p className="text-xs" style={{ color: MUTED }}>
+                {cart.priceLabel} {formatAdsInr(cart.priceInr)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleBook(cart)}
+              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
+              style={{ backgroundColor: ACCENT }}
+            >
+              Book now
+            </button>
+          </div>
+        </div>
+      )}
 
-      {menuOpen && (
+      {/* Details sheet */}
+      {detailsService && (
         <div className="fixed inset-0 z-50">
           <button
             type="button"
             className="absolute inset-0 bg-black/40"
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
+            aria-label="Close details"
+            onClick={() => setDetailsId(null)}
           />
-          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold">Services</h3>
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:left-1/2 sm:bottom-auto sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold" style={{ color: INK }}>
+                  {detailsService.title}
+                </h3>
+                <p className="mt-1 text-sm" style={{ color: MUTED }}>
+                  {detailsService.priceLabel}{' '}
+                  <span className="font-semibold" style={{ color: INK }}>
+                    {formatAdsInr(detailsService.priceInr)}
+                  </span>
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-full p-2 text-slate-500 hover:bg-slate-100"
+                onClick={() => setDetailsId(null)}
+                className="rounded-full p-2 hover:bg-slate-50"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" style={{ color: MUTED }} />
               </button>
             </div>
-            <div className="space-y-2">
-              {ADS_OFFER_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory(cat.id);
-                    setMenuOpen(false);
-                    setExpandedId(null);
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:bg-slate-50"
-                >
-                  <span className="font-medium text-slate-900">{cat.label}</span>
-                  <ChevronRight className="h-4 w-4 text-slate-400" />
-                </button>
+            <ul className="space-y-2 text-sm" style={{ color: MUTED }}>
+              {detailsService.details.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+                  <span>{line}</span>
+                </li>
               ))}
-              <Link
-                to="/book"
-                onClick={() => markWebsiteBookDoor()}
-                className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-left hover:bg-slate-50"
-              >
-                <span className="font-medium text-slate-900">Full booking form</span>
-                <ChevronRight className="h-4 w-4 text-slate-400" />
-              </Link>
-            </div>
+            </ul>
+            <button
+              type="button"
+              onClick={() => {
+                handleAdd(detailsService);
+                setDetailsId(null);
+              }}
+              className="mt-5 w-full rounded-xl px-4 py-3 text-sm font-semibold text-white"
+              style={{ backgroundColor: ACCENT }}
+            >
+              Add to cart
+            </button>
           </div>
         </div>
       )}
-    </div>
-  );
-}
 
-function ButtonAdd({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="h-9 shrink-0 self-start rounded-lg border border-sky-500 bg-white px-4 text-sm font-semibold text-sky-600 shadow-sm hover:bg-sky-50"
-    >
-      Add
-    </button>
+    </div>
   );
 }

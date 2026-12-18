@@ -8,15 +8,13 @@ export type AdsOfferService = {
   id: string;
   categoryId: AdsOfferCategoryId;
   title: string;
-  rating: number;
-  reviewCount: number;
+  priceLabel: 'Starts at' | 'Fixed price';
   priceInr: number;
-  durationMins: number;
-  bullets: string[];
+  summary: string;
+  details: string[];
   /** Prefills the real /book form */
   serviceType: 'RO' | 'SOFTENER';
   service: string;
-  imageTone: 'slate' | 'sky' | 'teal';
 };
 
 export type AdsOfferCategory = {
@@ -26,11 +24,11 @@ export type AdsOfferCategory = {
 };
 
 export const ADS_OFFER_CATEGORIES: AdsOfferCategory[] = [
-  { id: 'repair', label: 'Repair', sectionTitle: 'Repair' },
+  { id: 'repair', label: 'Repair & Check-up', sectionTitle: 'Repair & Check-up' },
   {
     id: 'install',
-    label: 'Installation/ Uninstallation',
-    sectionTitle: 'Installation/ Uninstallation',
+    label: 'Installation & Uninstallation',
+    sectionTitle: 'Installation & Uninstallation',
   },
 ];
 
@@ -39,103 +37,68 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
     id: 'checkup',
     categoryId: 'repair',
     title: 'Water Purifier Check-up',
-    rating: 4.8,
-    reviewCount: 3994,
+    priceLabel: 'Starts at',
     priceInr: 199,
-    durationMins: 60,
-    bullets: [
-      'On-site check to assess purifier performance and issues',
-      'Covers RO, UV, UF, and other water purifiers',
-      'Visit fee only — filters and parts billed separately if needed',
+    summary:
+      'Have low flow, a leak, unusual noise or a warning indicator checked.',
+    details: [
+      'On-site inspection for RO / UV / UF purifiers',
+      'Covers low flow, leaks, noise and warning lights',
+      'Parts and further repairs quoted before work',
     ],
     serviceType: 'RO',
     service: 'Inspection',
-    imageTone: 'slate',
-  },
-  {
-    id: 'repair',
-    categoryId: 'repair',
-    title: 'RO Water Purifier Repair',
-    rating: 4.8,
-    reviewCount: 3120,
-    priceInr: 199,
-    durationMins: 60,
-    bullets: [
-      'Diagnosis for leaks, low flow, motor, and TDS issues',
-      'Same-day slots across Bengaluru',
-      'Genuine parts available on approval',
-    ],
-    serviceType: 'RO',
-    service: 'Repair',
-    imageTone: 'sky',
-  },
-  {
-    id: 'service',
-    categoryId: 'repair',
-    title: 'RO General Service',
-    rating: 4.9,
-    reviewCount: 2850,
-    priceInr: 199,
-    durationMins: 60,
-    bullets: [
-      'Cleaning, sanitization, and performance check',
-      'All major brands supported',
-      'Transparent quote before any parts work',
-    ],
-    serviceType: 'RO',
-    service: 'Service',
-    imageTone: 'teal',
   },
   {
     id: 'install-wall',
     categoryId: 'install',
     title: 'Water Purifier Installation (Wall Mounted)',
-    rating: 4.9,
-    reviewCount: 4095,
+    priceLabel: 'Fixed price',
     priceInr: 399,
-    durationMins: 60,
-    bullets: [
-      'Safe, secure water purifier setup for wall-mounted units',
-      'Plumbing and electrical connections included as quoted',
-      'Backed by a 30-day service warranty on labour',
+    summary:
+      'Set up a compatible wall-mounted purifier at an existing water and power point.',
+    details: [
+      'Wall-mounted setup at an existing inlet and power point',
+      'Leak check and basic user briefing after install',
+      'Extra plumbing or wiring quoted separately',
     ],
     serviceType: 'RO',
     service: 'Installation',
-    imageTone: 'slate',
-  },
-  {
-    id: 'reinstall',
-    categoryId: 'install',
-    title: 'Water Purifier Reinstallation',
-    rating: 4.8,
-    reviewCount: 1680,
-    priceInr: 399,
-    durationMins: 60,
-    bullets: [
-      'Relocate and reinstall your existing purifier',
-      'Leak check and flow test after setup',
-      'Ideal for home shifts and kitchen renovations',
-    ],
-    serviceType: 'RO',
-    service: 'Reinstallation',
-    imageTone: 'sky',
   },
   {
     id: 'uninstall',
     categoryId: 'install',
     title: 'Water Purifier Uninstallation',
-    rating: 4.7,
-    reviewCount: 940,
+    priceLabel: 'Fixed price',
     priceInr: 199,
-    durationMins: 45,
-    bullets: [
-      'Clean removal of wall-mounted or table-top units',
-      'Caps and seals left safe after disconnect',
-      'Optional reinstall booking available',
+    summary:
+      'Disconnect and remove one accessible purifier from its wall mount or cabinet.',
+    details: [
+      'Safe disconnect and removal of one accessible unit',
+      'Caps and seals left secure after removal',
+      'Reinstallation at another address is a separate booking',
     ],
     serviceType: 'RO',
     service: 'Un-Installation',
-    imageTone: 'teal',
+  },
+];
+
+export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
+  {
+    q: 'How do I book water purifier service near me in Bangalore?',
+    a: 'Choose a purifier check-up, wall-mounted installation or uninstallation. Review the offer price, then continue to book with your address in Bengaluru. Share brand, model and the issue so our technician can prepare. Availability depends on your exact location and schedule.',
+  },
+  {
+    q: 'What does a water purifier check-up cover?',
+    a: 'A technician inspects low flow, accessible leaks, unusual noise, warning indicators or a unit that is not operating. Further repairs or replacement parts need an estimate and your approval. A service visit does not certify drinking-water quality.',
+  },
+  {
+    q: 'How much does water purifier service cost on this offer?',
+    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. These are listed visit prices for one purifier. Filters, membranes, extra plumbing or electrical work are quoted separately. Standard website prices remain ₹399 / ₹499 outside this offer page.',
+  },
+  {
+    q: 'Are replacement filters and membranes included?',
+    a: 'No. Filters, membranes and other parts are not included in the listed visit or installation prices. Review the estimate before approving extra work.',
   },
 ];
 
