@@ -400,7 +400,14 @@ export default function AdsOfferCheckout({
         <div className="mb-5 space-y-3 rounded-2xl border bg-white p-3" style={{ borderColor: LINE }}>
           {services.map((item) => (
             <div key={item.id} className="flex gap-3">
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
+              <div
+                className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-zinc-100"
+                style={{
+                  backgroundImage: `url("${item.image}")`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }}
+              >
                 <img
                   src={item.image}
                   alt=""

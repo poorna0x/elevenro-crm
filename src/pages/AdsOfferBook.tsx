@@ -160,10 +160,42 @@ function ServicePhoto({
   );
 }
 
+/** Keep decoded service photos in memory so sticky cart / checkout don't flash empty. */
+const offerImageWarm = new Map<string, HTMLImageElement>();
+
+function warmOfferImage(url: string): Promise<void> {
+  const existing = offerImageWarm.get(url);
+  if (existing?.complete && existing.naturalWidth > 0) {
+    return existing.decode?.().catch(() => undefined) ?? Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    offerImageWarm.set(url, img);
+    const done = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(() => resolve()).catch(() => resolve());
+      } else {
+        resolve();
+      }
+    };
+    img.onload = done;
+    img.onerror = () => resolve();
+    img.decoding = 'async';
+    try {
+      img.fetchPriority = 'high';
+    } catch {
+      /* older browsers */
+    }
+    img.src = url;
+    if (img.complete && img.naturalWidth > 0) done();
+  });
+}
+
 function usePreloadOfferImages() {
   useEffect(() => {
-    const urls = [
-      ...ADS_OFFER_SERVICES.map((s) => s.image),
+    // Service photos first — sticky cart needs these the moment Add is tapped.
+    const priority = ADS_OFFER_SERVICES.map((s) => s.image);
+    const rest = [
       ...ADS_OFFER_CATEGORIES.map((c) => c.image),
       ...ADS_OFFER_BRANDS_SERVICED.map((b) => b.image),
       ...ADS_OFFER_BRANDS_UNSUPPORTED.map((b) => b.image),
@@ -171,12 +203,90 @@ function usePreloadOfferImages() {
       '/offer/promise-tech.jpg?v=1',
       '/offer/promise-verified.jpg?v=1',
     ];
-    urls.forEach((url) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
+
+    priority.forEach((url) => {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = url;
+      link.fetchPriority = 'high';
+      document.head.appendChild(link);
+      void warmOfferImage(url);
+    });
+
+    rest.forEach((url) => {
+      void warmOfferImage(url);
     });
   }, []);
+}
+
+function OfferImageWarmCache() {
+  return (
+    <div
+      className="pointer-events-none fixed left-0 top-0 h-px w-px overflow-hidden opacity-0"
+      aria-hidden
+    >
+      {ADS_OFFER_SERVICES.map((s) => (
+        <img
+          key={s.id}
+          src={s.image}
+          alt=""
+          width={112}
+          height={112}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+        />
+      ))}
+    </div>
+  );
+}
+
+function CartThumb({ src, alt = '' }: { src: string; alt?: string }) {
+  const cachedReady = () => {
+    const cached = offerImageWarm.get(src);
+    return Boolean(cached?.complete && cached.naturalWidth > 0);
+  };
+  const [ready, setReady] = useState(cachedReady);
+
+  useEffect(() => {
+    if (cachedReady()) {
+      setReady(true);
+      return;
+    }
+    let cancelled = false;
+    setReady(false);
+    void warmOfferImage(src).then(() => {
+      if (!cancelled) setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
+  return (
+    <div
+      className="h-14 w-14 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/5"
+      style={{
+        backgroundImage: `url("${src}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className={cn(
+          'h-full w-full object-cover transition-opacity duration-100',
+          ready ? 'opacity-100' : 'opacity-0'
+        )}
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
+        onLoad={() => setReady(true)}
+      />
+    </div>
+  );
 }
 
 function BrandLogoGrid({
@@ -241,12 +351,10 @@ export default function AdsOfferBook() {
     prevCartLen.current = cart.length;
   }, [cart.length]);
 
-  // Keep cart / checkout thumbnails warm in memory on mobile
+  // Keep cart / checkout thumbnails warm (and decoded) whenever cart changes
   useEffect(() => {
     cart.forEach((item) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = item.image;
+      void warmOfferImage(item.image);
     });
   }, [cart]);
 
@@ -279,11 +387,16 @@ export default function AdsOfferBook() {
   };
 
   const handleToggle = (service: AdsOfferService) => {
+    const removing = cartIds.has(service.id);
+    if (!removing) {
+      // Decode before sticky bar mounts so the thumb isn't blank on first paint.
+      void warmOfferImage(service.image);
+      trackBookStart(service.service);
+    }
     setCart((prev) => {
       if (prev.some((item) => item.id === service.id)) {
         return prev.filter((item) => item.id !== service.id);
       }
-      trackBookStart(service.service);
       return [...prev, service];
     });
   };
@@ -317,6 +430,7 @@ export default function AdsOfferBook() {
       className="min-h-screen antialiased"
       style={{ color: INK, fontFamily: OFFER_FONT, backgroundColor: SURFACE }}
     >
+      <OfferImageWarmCache />
       {/* ——— Mobile header ——— */}
       <header
         className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur lg:hidden"
@@ -1090,16 +1204,7 @@ export default function AdsOfferBook() {
             </div>
             <div className="flex items-center gap-3 p-3.5">
               <div className="relative shrink-0">
-                <div className="h-14 w-14 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/5">
-                  <img
-                    src={cart[cart.length - 1].image}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                  />
-                </div>
+                <CartThumb src={cart[cart.length - 1].image} />
                 {cart.length > 1 && (
                   <span
                     className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
