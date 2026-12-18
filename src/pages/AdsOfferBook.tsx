@@ -38,6 +38,16 @@ const OFFER_FONT =
 const PHONE_DISPLAY = '9880693311';
 const PHONE_HREF = 'tel:+919880693311';
 
+const OFFER_LEGAL_DOCS = [
+  { id: 'privacy', title: 'Privacy Policy', path: '/privacy-policy' },
+  { id: 'terms', title: 'Terms of Service', path: '/terms-of-service' },
+  { id: 'refund', title: 'Refund Policy', path: '/refund-policy' },
+  { id: 'cookie', title: 'Cookie Policy', path: '/cookie-policy' },
+  { id: 'disclaimer', title: 'Disclaimer', path: '/disclaimer' },
+] as const;
+
+type OfferLegalId = (typeof OFFER_LEGAL_DOCS)[number]['id'];
+
 function useOfferFont() {
   useEffect(() => {
     const id = 'offer-plus-jakarta';
@@ -126,6 +136,13 @@ export default function AdsOfferBook() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [legalId, setLegalId] = useState<OfferLegalId | null>(null);
+
+  const legalDoc = legalId
+    ? OFFER_LEGAL_DOCS.find((d) => d.id === legalId) || null
+    : null;
+
+  const openLegal = (id: OfferLegalId) => setLegalId(id);
 
   const visibleSections = useMemo(
     () =>
@@ -682,32 +699,18 @@ export default function AdsOfferBook() {
             <nav
               className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[13px] font-semibold sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2"
               aria-label="Footer"
-              style={{ color: MUTED }}
             >
-              <Link to="/privacy-policy" className="hover:underline" style={{ color: INK }}>
-                Privacy Policy
-              </Link>
-              <Link to="/terms-of-service" className="hover:underline" style={{ color: INK }}>
-                Terms of Service
-              </Link>
-              <Link to="/refund-policy" className="hover:underline" style={{ color: INK }}>
-                Refund Policy
-              </Link>
-              <Link to="/cookie-policy" className="hover:underline" style={{ color: INK }}>
-                Cookie Policy
-              </Link>
-              <Link to="/disclaimer" className="hover:underline" style={{ color: INK }}>
-                Disclaimer
-              </Link>
-              <Link to="/warranty" className="hover:underline" style={{ color: INK }}>
-                Check Warranty
-              </Link>
-              <Link to="/" className="hover:underline" style={{ color: INK }}>
-                Home
-              </Link>
-              <a href={PHONE_HREF} className="hover:underline" style={{ color: INK }}>
-                Call us
-              </a>
+              {OFFER_LEGAL_DOCS.map((doc) => (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => openLegal(doc.id)}
+                  className="text-left hover:underline"
+                  style={{ color: INK }}
+                >
+                  {doc.title}
+                </button>
+              ))}
             </nav>
           </div>
 
@@ -859,7 +862,35 @@ export default function AdsOfferBook() {
           services={checkoutServices}
           onBack={() => setCheckoutOpen(false)}
           onCloseCart={() => setCart([])}
+          onOpenLegal={openLegal}
         />
+      )}
+
+      {legalDoc && (
+        <div className="fixed inset-0 z-[70] flex flex-col bg-white" style={{ fontFamily: OFFER_FONT }}>
+          <div
+            className="flex h-14 shrink-0 items-center gap-3 border-b px-4"
+            style={{ borderColor: LINE }}
+          >
+            <button
+              type="button"
+              onClick={() => setLegalId(null)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
+              style={{ borderColor: LINE }}
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: INK }}>
+              {legalDoc.title}
+            </p>
+          </div>
+          <iframe
+            title={legalDoc.title}
+            src={legalDoc.path}
+            className="min-h-0 w-full flex-1 border-0 bg-white"
+          />
+        </div>
       )}
     </div>
   );

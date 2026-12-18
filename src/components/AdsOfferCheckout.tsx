@@ -46,6 +46,7 @@ type Props = {
   services: AdsOfferService[];
   onBack: () => void;
   onCloseCart: () => void;
+  onOpenLegal?: (id: 'privacy' | 'terms') => void;
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -69,7 +70,12 @@ function validPhone(phone: string): boolean {
   return /^[6-9]\d{9}$/.test(n);
 }
 
-export default function AdsOfferCheckout({ services, onBack, onCloseCart }: Props) {
+export default function AdsOfferCheckout({
+  services,
+  onBack,
+  onCloseCart,
+  onOpenLegal,
+}: Props) {
   const [step, setStep] = useState<Step>(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -575,13 +581,29 @@ export default function AdsOfferCheckout({ services, onBack, onCloseCart }: Prop
               />
               <label htmlFor="offer-legal" className="cursor-pointer text-sm leading-snug" style={{ color: MUTED }}>
                 I agree to the{' '}
-                <Link to="/terms-of-service" className="underline" style={{ color: ACCENT }} target="_blank">
+                <button
+                  type="button"
+                  className="underline"
+                  style={{ color: ACCENT }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenLegal?.('terms');
+                  }}
+                >
                   Terms
-                </Link>{' '}
+                </button>{' '}
                 and{' '}
-                <Link to="/privacy-policy" className="underline" style={{ color: ACCENT }} target="_blank">
+                <button
+                  type="button"
+                  className="underline"
+                  style={{ color: ACCENT }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenLegal?.('privacy');
+                  }}
+                >
                   Privacy Policy
-                </Link>
+                </button>
                 .
               </label>
             </div>
