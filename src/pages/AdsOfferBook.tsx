@@ -529,29 +529,31 @@ export default function AdsOfferBook() {
                   {sec.sectionTitle}
                 </h2>
 
-                {/* Mobile: stacked cards */}
-                <div className="space-y-3 lg:hidden">
+                {/* Service cards — one Add action; details as text link */}
+                <div
+                  className="divide-y overflow-hidden rounded-2xl border bg-white"
+                  style={{ borderColor: LINE }}
+                >
                   {sec.items.map((service) => {
                     const added = inCart(service.id);
                     return (
-                      <article
-                        key={service.id}
-                        className="overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                        style={{ borderColor: LINE }}
-                      >
-                        <div className="flex gap-3 p-3.5">
+                      <article key={service.id} className="p-4 sm:p-5">
+                        <div className="flex items-start gap-3 sm:gap-5">
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em]">
+                            <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[17px] sm:tracking-[-0.02em]">
                               {service.title}
                             </h3>
-                            <p className="mt-1.5 text-[13px] font-semibold" style={{ color: MUTED }}>
+                            <p className="mt-1.5 text-[13px] font-semibold sm:mt-2 sm:text-[14px]" style={{ color: MUTED }}>
                               {service.priceLabel}{' '}
-                              <span className="text-[17px] font-extrabold" style={{ color: INK }}>
+                              <span
+                                className="text-[17px] font-extrabold sm:text-[20px]"
+                                style={{ color: INK }}
+                              >
                                 {formatAdsInr(service.priceInr)}
                               </span>
                             </p>
                             <p
-                              className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed"
+                              className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed sm:mt-2 sm:line-clamp-none sm:text-[14px]"
                               style={{ color: MUTED }}
                             >
                               {service.summary}
@@ -559,109 +561,32 @@ export default function AdsOfferBook() {
                             <button
                               type="button"
                               onClick={() => setDetailsId(service.id)}
-                              className="mt-2 text-[12.5px] font-bold"
-                              style={{ color: ACCENT }}
+                              className="mt-2 text-[12.5px] font-bold sm:mt-2.5 sm:text-[13px]"
+                              style={{ color: MUTED }}
                             >
                               View details
                             </button>
                           </div>
-                          <ServicePhoto
-                            src={service.image}
-                            title={service.title}
-                            className="h-[6.75rem] w-[6.75rem]"
-                          />
-                        </div>
-                        <div className="flex gap-2 border-t px-3.5 py-3" style={{ borderColor: LINE }}>
-                          <button
-                            type="button"
-                            onClick={() => handleToggle(service)}
-                            className={cn(
-                              'flex-1 rounded-xl border py-2.5 text-[13px] font-bold transition',
-                              added && 'bg-zinc-50'
-                            )}
-                            style={{
-                              borderColor: added ? ACCENT : LINE,
-                              color: ACCENT,
-                            }}
-                          >
-                            {added ? 'Added' : 'Add'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openCheckout(service)}
-                            className="flex-[1.35] rounded-xl py-2.5 text-[13px] font-extrabold text-white shadow-sm"
-                            style={{ backgroundColor: ACCENT }}
-                          >
-                            Book now
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-
-                {/* Desktop: marketplace list with strong Add */}
-                <div
-                  className="hidden divide-y overflow-hidden rounded-2xl border bg-white lg:block"
-                  style={{ borderColor: LINE }}
-                >
-                  {sec.items.map((service) => {
-                    const added = inCart(service.id);
-                    return (
-                      <article key={service.id} className="p-5">
-                        <div className="flex items-start gap-5">
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-[17px] font-extrabold tracking-[-0.02em]">
-                              {service.title}
-                            </h3>
-                            <p className="mt-2 text-[14px] font-semibold" style={{ color: MUTED }}>
-                              {service.priceLabel}{' '}
-                              <span className="text-[20px] font-extrabold" style={{ color: INK }}>
-                                {formatAdsInr(service.priceInr)}
-                              </span>
-                            </p>
-                            <p
-                              className="mt-2 max-w-xl text-[14px] leading-relaxed"
-                              style={{ color: MUTED }}
+                          <div className="relative shrink-0 pb-3">
+                            <ServicePhoto
+                              src={service.image}
+                              title={service.title}
+                              className="h-[6.75rem] w-[6.75rem] sm:h-[9rem] sm:w-[9rem]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleToggle(service)}
+                              className="absolute -bottom-0.5 left-1/2 z-10 -translate-x-1/2 rounded-lg border bg-white px-4 py-1.5 text-[13px] font-bold shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                              style={{
+                                borderColor: added ? ACCENT : LINE,
+                                color: ACCENT,
+                                backgroundColor: added ? ACCENT_SOFT : 'white',
+                              }}
+                              aria-label={added ? `Remove ${service.title}` : `Add ${service.title}`}
                             >
-                              {service.summary}
-                            </p>
-                            <div className="mt-4 flex flex-wrap items-center gap-3">
-                              <button
-                                type="button"
-                                onClick={() => openCheckout(service)}
-                                className="rounded-xl px-5 py-2.5 text-[14px] font-extrabold text-white shadow-sm transition hover:opacity-95"
-                                style={{ backgroundColor: ACCENT }}
-                              >
-                                Book now
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleToggle(service)}
-                                className="rounded-xl border px-4 py-2.5 text-[14px] font-bold transition hover:bg-zinc-50"
-                                style={{
-                                  borderColor: added ? ACCENT : LINE,
-                                  color: ACCENT,
-                                  backgroundColor: added ? ACCENT_SOFT : 'white',
-                                }}
-                              >
-                                {added ? 'Added to cart' : 'Add to cart'}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDetailsId(service.id)}
-                                className="text-[13px] font-bold"
-                                style={{ color: MUTED }}
-                              >
-                                View details
-                              </button>
-                            </div>
+                              {added ? 'Added' : 'Add'}
+                            </button>
                           </div>
-                          <ServicePhoto
-                            src={service.image}
-                            title={service.title}
-                            className="h-[9.5rem] w-[9.5rem]"
-                          />
                         </div>
                       </article>
                     );
@@ -834,30 +759,17 @@ export default function AdsOfferBook() {
                 </li>
               ))}
             </ul>
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  handleToggle(detailsService);
-                  setDetailsId(null);
-                }}
-                className="rounded-xl border py-3 text-sm font-bold"
-                style={{ borderColor: LINE, color: ACCENT }}
-              >
-                {inCart(detailsService.id) ? 'Remove' : 'Add to cart'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setDetailsId(null);
-                  openCheckout(detailsService);
-                }}
-                className="rounded-xl py-3 text-sm font-extrabold text-white"
-                style={{ backgroundColor: ACCENT }}
-              >
-                Book now
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                handleToggle(detailsService);
+                setDetailsId(null);
+              }}
+              className="mt-5 w-full rounded-xl py-3 text-sm font-extrabold text-white"
+              style={{ backgroundColor: ACCENT }}
+            >
+              {inCart(detailsService.id) ? 'Remove from cart' : 'Add to cart'}
+            </button>
           </div>
         </div>
       )}
