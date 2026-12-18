@@ -537,13 +537,13 @@ export default function AdsOfferBook() {
               className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
               style={{ backgroundColor: ACCENT_SOFT, color: INK }}
             >
-              Install ₹399
+              Install ₹499
             </span>
             <span
               className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
               style={{ backgroundColor: ACCENT_SOFT, color: INK }}
             >
-              Uninstall ₹199
+              Uninstall ₹399
             </span>
           </div>
         </section>
@@ -580,7 +580,7 @@ export default function AdsOfferBook() {
                   ₹199
                 </p>
                 <p className="mt-2 text-[14px] text-white/75">
-                  Check-up · Install ₹399 · Uninstall ₹199
+                  Check-up · Install ₹499 · Uninstall ₹399
                 </p>
                 <button
                   type="button"

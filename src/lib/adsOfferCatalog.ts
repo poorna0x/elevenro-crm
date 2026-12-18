@@ -66,7 +66,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
     categoryId: 'install',
     title: 'Water Purifier Installation (Wall Mounted)',
     priceLabel: 'Fixed price',
-    priceInr: 399,
+    priceInr: 499,
     summary:
       'Set up a compatible wall-mounted purifier at an existing water and power point.',
     details: [
@@ -84,7 +84,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
     categoryId: 'install',
     title: 'Water Purifier Uninstallation',
     priceLabel: 'Fixed price',
-    priceInr: 199,
+    priceInr: 399,
     summary:
       'Disconnect and remove one accessible purifier from its wall mount or cabinet.',
     details: [
@@ -167,7 +167,7 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'How much does water purifier service cost?',
-    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. Filters, membranes, extra plumbing or electrical work are quoted separately before any extra work begins.',
+    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹499. Uninstallation is ₹399. Filters, membranes, extra plumbing or electrical work are quoted separately before any extra work begins.',
   },
   {
     q: 'Are replacement filters and membranes included?',

@@ -261,7 +261,7 @@ const STATIC_PAGE_SEO: Record<string, Partial<Record<PublicSiteKey, RouteSeo>>> 
     elevenro: {
       title: 'RO Service from ₹199 | Same-Day Booking Offer | Eleven RO',
       description:
-        'Google offer: water purifier check-up from ₹199, wall-mounted installation ₹399, uninstallation ₹199. Same-day slots in Bengaluru. Parts extra if needed. Call 9880693311.',
+        'Google offer: water purifier check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399. Same-day slots in Bengaluru. Parts extra if needed. Call 9880693311.',
     },
   },
   '/contact': {
