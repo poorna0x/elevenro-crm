@@ -282,31 +282,48 @@ function CartThumb({
 function BrandLogoGrid({
   brands,
   showMore = false,
+  columns = 3,
 }: {
   brands: AdsOfferBrand[];
   showMore?: boolean;
+  columns?: 3 | 4;
 }) {
+  const dense = columns === 4;
   return (
-    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div className={dense ? 'grid grid-cols-4 gap-2 sm:gap-2.5' : 'grid grid-cols-3 gap-2.5 sm:gap-3'}>
       {brands.map((brand) => (
         <div
           key={brand.id}
-          className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3] sm:px-4"
+          className={
+            dense
+              ? 'flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#ECEEF2] px-1.5 py-2 sm:rounded-2xl sm:px-2.5 sm:py-2.5'
+              : 'flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3] sm:px-4'
+          }
           title={brand.name}
         >
           <img
             src={brand.image}
             alt={`${brand.name} logo`}
-            className="max-h-full max-w-full object-contain"
+            className={dense ? 'max-h-[72%] max-w-full object-contain' : 'max-h-full max-w-full object-contain'}
             loading="eager"
             decoding="async"
           />
         </div>
       ))}
       {showMore && (
-        <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3]">
+        <div
+          className={
+            dense
+              ? 'flex aspect-square items-center justify-center rounded-xl bg-[#ECEEF2] px-1.5 py-2 sm:rounded-2xl sm:px-2.5'
+              : 'flex aspect-[4/3] items-center justify-center rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3]'
+          }
+        >
           <span
-            className="text-[13px] font-semibold tracking-[-0.01em] sm:text-[15px]"
+            className={
+              dense
+                ? 'text-[11px] font-semibold tracking-[-0.01em] sm:text-[13px]'
+                : 'text-[13px] font-semibold tracking-[-0.01em] sm:text-[15px]'
+            }
             style={{ color: MUTED }}
           >
             & more…
@@ -1067,7 +1084,7 @@ export default function AdsOfferBook() {
                 >
                   We service the following brands:
                 </p>
-                <BrandLogoGrid brands={ADS_OFFER_BRANDS_SERVICED} showMore />
+                <BrandLogoGrid brands={ADS_OFFER_BRANDS_SERVICED} showMore columns={4} />
               </div>
               <div>
                 <p
@@ -1081,7 +1098,8 @@ export default function AdsOfferBook() {
               <p className="text-[11px] leading-relaxed sm:text-xs" style={{ color: MUTED }}>
                 Brand names and logos are trademarks or registered trademarks of their respective owners.
                 ElevenRO is an independent service provider and is not affiliated with, endorsed by, or a
-                partner of Aquaguard, Eureka Forbes, Kent, Pureit, Livpure, Havells, Xiaomi, Cuckoo, Tata
+                partner of Aquaguard, Eureka Forbes, Kent, Pureit, Livpure, Havells, Kinsco, Aqua Fresh,
+                Purosis, Blue Star, LG, AO Smith, V-Guard, Native, Urban Company, Xiaomi, Cuckoo, Tata
                 Swach, DrinkPrime, RentoMojo, or any other brand shown. Logos are used only to identify
                 products we may or may not service. © respective trademark holders.
               </p>

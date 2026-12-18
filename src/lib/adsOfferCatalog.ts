@@ -108,6 +108,16 @@ export const ADS_OFFER_BRANDS_SERVICED: AdsOfferBrand[] = [
   { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.png?v=4' },
   { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.png?v=4' },
   { id: 'havells', name: 'Havells', image: '/offer/brands/havells.svg?v=4' },
+  { id: 'eureka-forbes', name: 'Eureka Forbes', image: '/offer/brands/eureka-forbes.svg?v=1' },
+  { id: 'kinsco', name: 'Kinsco', image: '/offer/brands/kinsco.png?v=1' },
+  { id: 'aqua-fresh', name: 'Aqua Fresh', image: '/offer/brands/aqua-fresh.png?v=1' },
+  { id: 'purosis', name: 'Purosis', image: '/offer/brands/purosis.svg?v=1' },
+  { id: 'blue-star', name: 'Blue Star', image: '/offer/brands/blue-star.png?v=1' },
+  { id: 'lg', name: 'LG', image: '/offer/brands/lg.svg?v=1' },
+  { id: 'ao-smith', name: 'AO Smith', image: '/offer/brands/ao-smith.png?v=1' },
+  { id: 'v-guard', name: 'V-Guard', image: '/offer/brands/v-guard.png?v=1' },
+  { id: 'native', name: 'Native', image: '/offer/brands/native.svg?v=1' },
+  { id: 'urban-company', name: 'Urban Company', image: '/offer/brands/urban-company.svg?v=1' },
 ];
 
 /** Brands we do not service — shown for clarity only. */
@@ -165,7 +175,7 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Which water purifier brands do you service?',
-    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo, Tata Swach, DrinkPrime or RentoMojo units. Share your brand and model at booking so we can prepare.',
+    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells, Eureka Forbes, Kinsco, Aqua Fresh, Purosis, Blue Star, LG, AO Smith, V-Guard, Native, Urban Company and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo, Tata Swach, DrinkPrime or RentoMojo units. Share your brand and model at booking so we can prepare.',
   },
   {
     q: 'Do you offer same-day service in Bangalore?',
