@@ -60,7 +60,6 @@ import {
   sendBookingOtp,
   verifyBookingOtp,
 } from '@/lib/otp';
-import { emailService } from '@/lib/email';
 import { cn } from '@/lib/utils';
 
 const ACCENT = '#3F3F46';
@@ -108,7 +107,6 @@ export default function AdsOfferCheckout({
   const [step, setStep] = useState<Step>(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [location, setLocation] = useState<BookingLocationValue>({
     address: '',
     coordinates: { lat: 0, lng: 0 },
@@ -270,7 +268,7 @@ export default function AdsOfferCheckout({
 
   const canNext = () => {
     if (step === 1) {
-      return fullName.trim().length >= 2 && validPhone(phone) && (!email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      return fullName.trim().length >= 2 && validPhone(phone);
     }
     if (step === 2) {
       return (
@@ -441,7 +439,6 @@ export default function AdsOfferCheckout({
           phoneNorm,
           {
             full_name: fullName.trim(),
-            email: email.trim() || '',
             preferred_time_slot: preferredTime === 'FIRST_HALF' ? 'MORNING' : 'AFTERNOON',
             address: bookingServiceAddress,
             location: bookingServiceLocation,
@@ -457,7 +454,7 @@ export default function AdsOfferCheckout({
           {
             full_name: fullName.trim(),
             phone: phoneNorm,
-            email: email.trim() || '',
+            email: '',
             address: bookingServiceAddress,
             location: bookingServiceLocation,
             preferred_time_slot: preferredTime === 'FIRST_HALF' ? 'MORNING' : 'AFTERNOON',
@@ -528,28 +525,6 @@ export default function AdsOfferCheckout({
           },
           altchaCtx
         );
-      }
-      if (email.trim()) {
-        emailService
-          .sendBookingConfirmation(
-            {
-              customerName: fullName.trim(),
-              email: email.trim(),
-              jobNumber: jobNumbers[0] || 'N/A',
-              serviceType: primary.serviceType,
-              serviceSubType: services.map((s) => s.title).join(' + '),
-              brand: 'Not specified',
-              model: 'Not specified',
-              scheduledDate: serviceDate,
-              scheduledTimeSlot: preferredTime,
-              serviceAddress: fullStreet,
-              phone: phoneNorm,
-              documentBrand: 'elevenro',
-            },
-            altchaCtx,
-            phoneNorm
-          )
-          .catch(() => {});
       }
       setDone({ jobNumbers });
       onCloseCart();
@@ -716,17 +691,6 @@ export default function AdsOfferCheckout({
                 }}
                 className="mt-1"
                 placeholder="9876543210"
-              />
-            </div>
-            <div>
-              <Label htmlFor="offer-email">Email (optional)</Label>
-              <Input
-                id="offer-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value.trim().toLowerCase())}
-                className="mt-1"
-                placeholder="you@example.com"
               />
             </div>
           </div>
