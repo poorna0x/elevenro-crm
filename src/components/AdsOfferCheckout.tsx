@@ -43,7 +43,7 @@ const OFFER_FONT =
   '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 type Props = {
-  service: AdsOfferService;
+  services: AdsOfferService[];
   onBack: () => void;
   onCloseCart: () => void;
 };
@@ -69,7 +69,7 @@ function validPhone(phone: string): boolean {
   return /^[6-9]\d{9}$/.test(n);
 }
 
-export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props) {
+export default function AdsOfferCheckout({ services, onBack, onCloseCart }: Props) {
   const [step, setStep] = useState<Step>(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -88,10 +88,15 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
   const [altchaPayload, setAltchaPayload] = useState('');
   const [captchaOk, setCaptchaOk] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState<{ jobNumber?: string } | null>(null);
+  const [done, setDone] = useState<{ jobNumbers: string[] } | null>(null);
   const [serviceHubs, setServiceHubs] = useState<BookingServiceHub[]>([]);
   const [hubMatch, setHubMatch] = useState<HubMatchResult>({ ok: true, enforced: false });
   const [outOfAreaMessage, setOutOfAreaMessage] = useState(DEFAULT_OUT_OF_AREA_MESSAGE);
+
+  const cartTotal = useMemo(
+    () => services.reduce((sum, item) => sum + item.priceInr, 0),
+    [services]
+  );
 
   useEffect(() => {
     markWebsiteBookDoor();
@@ -242,45 +247,58 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
       }
 
       if (!customer?.id) throw new Error('Could not save customer details.');
+      if (services.length === 0) throw new Error('Your cart is empty.');
 
-      const jobData = {
-        job_number: generateJobNumber(service.serviceType),
-        customer_id: customer.id,
-        service_type: service.serviceType,
-        service: service.service,
-        brand: 'Not specified',
-        model: 'Not specified',
-        description: `Offer checkout · ${service.title} · ${service.priceLabel} ${formatAdsInr(service.priceInr)}`,
-        service_address: bookingServiceAddress,
-        service_location: bookingServiceLocation,
-        scheduled_date: serviceDate,
-        preferred_time_slot: preferredTime === 'FIRST_HALF' ? 'MORNING' : 'AFTERNOON',
-        status: 'pending',
-        booking_source: 'website',
-        booking_via: publicBookingVia(),
-        site_key: 'elevenro',
-      };
+      const jobNumbers: string[] = [];
+      for (let i = 0; i < services.length; i += 1) {
+        const item = services[i];
+        const jobData = {
+          job_number: generateJobNumber(item.serviceType),
+          customer_id: customer.id,
+          service_type: item.serviceType,
+          service: item.service,
+          brand: 'Not specified',
+          model: 'Not specified',
+          description: `Offer checkout · ${item.title} · ${item.priceLabel} ${formatAdsInr(item.priceInr)}${
+            services.length > 1 ? ` · cart ${i + 1}/${services.length}` : ''
+          }`,
+          service_address: bookingServiceAddress,
+          service_location: bookingServiceLocation,
+          scheduled_date: serviceDate,
+          preferred_time_slot: preferredTime === 'FIRST_HALF' ? 'MORNING' : 'AFTERNOON',
+          status: 'pending',
+          booking_source: 'website',
+          booking_via: publicBookingVia(),
+          site_key: 'elevenro',
+        };
 
-      const { data: job, error: jobError } = await createBookingJob(
-        phoneNorm,
-        jobData as Record<string, unknown>,
-        altchaCtx,
-        {
-          consumeToken: false,
-          acceptLegal: true,
-          brand: 'elevenro',
-        }
-      );
-      if (jobError) throw new Error(jobError.message);
+        const { data: job, error: jobError } = await createBookingJob(
+          phoneNorm,
+          jobData as Record<string, unknown>,
+          altchaCtx,
+          {
+            consumeToken: i === services.length - 1,
+            acceptLegal: true,
+            brand: 'elevenro',
+          }
+        );
+        if (jobError) throw new Error(jobError.message);
+        const jobNumber = (job as { job_number?: string })?.job_number;
+        if (jobNumber) jobNumbers.push(String(jobNumber));
+      }
 
-      const jobNumber = (job as { job_number?: string })?.job_number;
+      const primary = services[0];
       trackBookConversionOnce({
-        service: service.service,
-        serviceType: service.serviceType,
+        service: services.map((s) => s.service).join(' + '),
+        serviceType: primary.serviceType,
       });
-      setDone({ jobNumber: jobNumber ? String(jobNumber) : undefined });
+      setDone({ jobNumbers });
       onCloseCart();
-      toast.success('Booking confirmed!');
+      toast.success(
+        services.length > 1
+          ? `${services.length} bookings confirmed!`
+          : 'Booking confirmed!'
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Booking failed');
     } finally {
@@ -298,7 +316,7 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <div
               className="mb-4 flex h-16 w-16 items-center justify-center rounded-full"
-              style={{ backgroundColor: '#F3EEFF' }}
+              style={{ backgroundColor: '#F4F4F5' }}
             >
               <Check className="h-8 w-8" style={{ color: ACCENT }} />
             </div>
@@ -306,8 +324,12 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
               Booking confirmed
             </h2>
             <p className="mt-2 text-sm" style={{ color: MUTED }}>
-              {service.title}
-              {done.jobNumber ? ` · #${done.jobNumber}` : ''}
+              {services.length === 1
+                ? services[0].title
+                : `${services.length} services`}
+              {done.jobNumbers.length > 0
+                ? ` · #${done.jobNumbers.join(', #')}`
+                : ''}
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed" style={{ color: MUTED }}>
               Our team will call {normalizePhone(phone)} to confirm your visit.
@@ -361,23 +383,40 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
       </div>
 
       <div className="mx-auto max-w-lg px-4 py-5 pb-32">
-        <div className="mb-5 flex gap-3 rounded-2xl border bg-white p-3" style={{ borderColor: LINE }}>
-          <img
-            src={service.image}
-            alt=""
-            className="h-16 w-16 rounded-xl object-cover"
-          />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold" style={{ color: INK }}>
-              {service.title}
-            </p>
-            <p className="mt-1 text-sm" style={{ color: MUTED }}>
-              {service.priceLabel}{' '}
-              <span className="font-semibold" style={{ color: INK }}>
-                {formatAdsInr(service.priceInr)}
+        <div className="mb-5 space-y-3 rounded-2xl border bg-white p-3" style={{ borderColor: LINE }}>
+          {services.map((item) => (
+            <div key={item.id} className="flex gap-3">
+              <img
+                src={item.image}
+                alt=""
+                className="h-14 w-14 rounded-xl object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold" style={{ color: INK }}>
+                  {item.title}
+                </p>
+                <p className="mt-1 text-sm" style={{ color: MUTED }}>
+                  {item.priceLabel}{' '}
+                  <span className="font-semibold" style={{ color: INK }}>
+                    {formatAdsInr(item.priceInr)}
+                  </span>
+                </p>
+              </div>
+            </div>
+          ))}
+          {services.length > 1 && (
+            <div
+              className="flex items-center justify-between border-t pt-3 text-sm"
+              style={{ borderColor: LINE }}
+            >
+              <span className="font-semibold" style={{ color: MUTED }}>
+                Total · {services.length} services
               </span>
-            </p>
-          </div>
+              <span className="font-extrabold" style={{ color: INK }}>
+                {formatAdsInr(cartTotal)}
+              </span>
+            </div>
+          )}
         </div>
 
         {step === 1 && (
@@ -482,7 +521,7 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
                     )}
                     style={{
                       borderColor: preferredTime === slot.id ? INK : LINE,
-                      backgroundColor: preferredTime === slot.id ? '#F3EEFF' : 'white',
+                      backgroundColor: preferredTime === slot.id ? '#F4F4F5' : 'white',
                     }}
                   >
                     <p className="text-sm font-semibold" style={{ color: INK }}>
@@ -605,7 +644,7 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
                   Booking…
                 </>
               ) : (
-                `Confirm · ${formatAdsInr(service.priceInr)}`
+                `Confirm · ${formatAdsInr(cartTotal)}`
               )}
             </button>
           )}

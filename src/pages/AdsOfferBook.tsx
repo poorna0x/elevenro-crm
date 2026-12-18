@@ -121,7 +121,8 @@ function ServicePhoto({
 export default function AdsOfferBook() {
   useOfferFont();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
-  const [cart, setCart] = useState<AdsOfferService | null>(null);
+  const [cart, setCart] = useState<AdsOfferService[]>([]);
+  const [checkoutServices, setCheckoutServices] = useState<AdsOfferService[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -137,15 +138,41 @@ export default function AdsOfferBook() {
     return [...selected, ...rest];
   }, [activeCategory]);
 
+  const cartTotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.priceInr, 0),
+    [cart]
+  );
+
+  const inCart = (id: string) => cart.some((item) => item.id === id);
+
   const handleAdd = (service: AdsOfferService) => {
-    setCart(service);
+    setCart((prev) => {
+      if (prev.some((item) => item.id === service.id)) return prev;
+      return [...prev, service];
+    });
     trackBookStart(service.service);
   };
 
-  const openCheckout = (service: AdsOfferService) => {
-    setCart(service);
+  const handleRemove = (serviceId: string) => {
+    setCart((prev) => prev.filter((item) => item.id !== serviceId));
+  };
+
+  const handleToggle = (service: AdsOfferService) => {
+    if (inCart(service.id)) handleRemove(service.id);
+    else handleAdd(service);
+  };
+
+  /** Ensure service is in cart, then open checkout with the full cart. */
+  const openCheckout = (service?: AdsOfferService) => {
+    let next = cart;
+    if (service && !cart.some((item) => item.id === service.id)) {
+      next = [...cart, service];
+      setCart(next);
+      trackBookStart(service.service);
+    }
+    if (next.length === 0) return;
+    setCheckoutServices(next);
     setCheckoutOpen(true);
-    trackBookStart(service.service);
   };
 
   const detailsService = detailsId
@@ -409,8 +436,15 @@ export default function AdsOfferBook() {
               className="hidden rounded-2xl border bg-white p-5 lg:block"
               style={{ borderColor: LINE }}
             >
-              <h2 className="mb-4 text-[15px] font-bold">Your cart</h2>
-              {!cart ? (
+              <h2 className="mb-4 flex items-center justify-between text-[15px] font-bold">
+                <span>Your cart</span>
+                {cart.length > 0 && (
+                  <span className="text-[12px] font-semibold" style={{ color: MUTED }}>
+                    {cart.length} item{cart.length === 1 ? '' : 's'}
+                  </span>
+                )}
+              </h2>
+              {cart.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-8 text-center">
                   <div
                     className="inline-flex h-12 w-12 items-center justify-center rounded-2xl"
@@ -419,42 +453,54 @@ export default function AdsOfferBook() {
                     <ShoppingCart className="h-5 w-5" />
                   </div>
                   <p className="text-sm font-medium" style={{ color: MUTED }}>
-                    Add a service to continue
+                    Add one or more services
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <img
-                      src={cart.image}
-                      alt=""
-                      className="h-14 w-14 rounded-xl object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold leading-snug">{cart.title}</p>
-                      <p className="mt-1 text-sm" style={{ color: MUTED }}>
-                        {cart.priceLabel}{' '}
-                        <span className="font-extrabold" style={{ color: INK }}>
-                          {formatAdsInr(cart.priceInr)}
-                        </span>
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setCart(null)}
-                      className="rounded-full p-1.5 hover:bg-slate-50"
-                      aria-label="Remove"
-                    >
-                      <X className="h-4 w-4" style={{ color: MUTED }} />
-                    </button>
+                  <ul className="space-y-3">
+                    {cart.map((item) => (
+                      <li key={item.id} className="flex items-start gap-3">
+                        <img
+                          src={item.image}
+                          alt=""
+                          className="h-12 w-12 rounded-xl object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold leading-snug">{item.title}</p>
+                          <p className="mt-1 text-sm" style={{ color: MUTED }}>
+                            <span className="font-extrabold" style={{ color: INK }}>
+                              {formatAdsInr(item.priceInr)}
+                            </span>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(item.id)}
+                          className="rounded-full p-1.5 hover:bg-slate-50"
+                          aria-label={`Remove ${item.title}`}
+                        >
+                          <X className="h-4 w-4" style={{ color: MUTED }} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div
+                    className="flex items-center justify-between border-t pt-3 text-sm"
+                    style={{ borderColor: LINE }}
+                  >
+                    <span className="font-semibold" style={{ color: MUTED }}>
+                      Total
+                    </span>
+                    <span className="font-extrabold">{formatAdsInr(cartTotal)}</span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => openCheckout(cart)}
+                    onClick={() => openCheckout()}
                     className="w-full rounded-2xl px-4 py-3.5 text-[15px] font-extrabold text-white shadow-sm transition hover:opacity-95"
                     style={{ backgroundColor: ACCENT }}
                   >
-                    Checkout · {formatAdsInr(cart.priceInr)}
+                    Checkout · {formatAdsInr(cartTotal)}
                   </button>
                 </div>
               )}
@@ -486,7 +532,7 @@ export default function AdsOfferBook() {
                 {/* Mobile: stacked cards */}
                 <div className="space-y-3 lg:hidden">
                   {sec.items.map((service) => {
-                    const added = cart?.id === service.id;
+                    const added = inCart(service.id);
                     return (
                       <article
                         key={service.id}
@@ -528,10 +574,10 @@ export default function AdsOfferBook() {
                         <div className="flex gap-2 border-t px-3.5 py-3" style={{ borderColor: LINE }}>
                           <button
                             type="button"
-                            onClick={() => handleAdd(service)}
+                            onClick={() => handleToggle(service)}
                             className={cn(
                               'flex-1 rounded-xl border py-2.5 text-[13px] font-bold transition',
-                              added && 'bg-slate-50'
+                              added && 'bg-zinc-50'
                             )}
                             style={{
                               borderColor: added ? ACCENT : LINE,
@@ -560,7 +606,7 @@ export default function AdsOfferBook() {
                   style={{ borderColor: LINE }}
                 >
                   {sec.items.map((service) => {
-                    const added = cart?.id === service.id;
+                    const added = inCart(service.id);
                     return (
                       <article key={service.id} className="p-5">
                         <div className="flex items-start gap-5">
@@ -591,8 +637,8 @@ export default function AdsOfferBook() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleAdd(service)}
-                                className="rounded-xl border px-4 py-2.5 text-[14px] font-bold transition hover:bg-slate-50"
+                                onClick={() => handleToggle(service)}
+                                className="rounded-xl border px-4 py-2.5 text-[14px] font-bold transition hover:bg-zinc-50"
                                 style={{
                                   borderColor: added ? ACCENT : LINE,
                                   color: ACCENT,
@@ -678,21 +724,39 @@ export default function AdsOfferBook() {
           paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
         }}
       >
-        {cart && !checkoutOpen ? (
+        {cart.length > 0 && !checkoutOpen ? (
           <div className="mx-auto flex max-w-3xl items-center gap-3">
-            <img src={cart.image} alt="" className="h-12 w-12 rounded-xl object-cover" />
+            <div className="relative shrink-0">
+              <img
+                src={cart[cart.length - 1].image}
+                alt=""
+                className="h-12 w-12 rounded-xl object-cover"
+              />
+              {cart.length > 1 && (
+                <span
+                  className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
+                  style={{ backgroundColor: ACCENT }}
+                >
+                  {cart.length}
+                </span>
+              )}
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold">{cart.title}</p>
+              <p className="truncate text-[13px] font-bold">
+                {cart.length === 1
+                  ? cart[0].title
+                  : `${cart.length} services in cart`}
+              </p>
               <p className="text-[12px]" style={{ color: MUTED }}>
-                {cart.priceLabel}{' '}
+                Total{' '}
                 <span className="font-extrabold" style={{ color: INK }}>
-                  {formatAdsInr(cart.priceInr)}
+                  {formatAdsInr(cartTotal)}
                 </span>
               </p>
             </div>
             <button
               type="button"
-              onClick={() => openCheckout(cart)}
+              onClick={() => openCheckout()}
               className="rounded-xl px-5 py-3 text-[13px] font-extrabold text-white shadow-sm"
               style={{ backgroundColor: ACCENT }}
             >
@@ -774,13 +838,13 @@ export default function AdsOfferBook() {
               <button
                 type="button"
                 onClick={() => {
-                  handleAdd(detailsService);
+                  handleToggle(detailsService);
                   setDetailsId(null);
                 }}
                 className="rounded-xl border py-3 text-sm font-bold"
                 style={{ borderColor: LINE, color: ACCENT }}
               >
-                Add to cart
+                {inCart(detailsService.id) ? 'Remove' : 'Add to cart'}
               </button>
               <button
                 type="button"
@@ -798,11 +862,11 @@ export default function AdsOfferBook() {
         </div>
       )}
 
-      {checkoutOpen && cart && (
+      {checkoutOpen && checkoutServices.length > 0 && (
         <AdsOfferCheckout
-          service={cart}
+          services={checkoutServices}
           onBack={() => setCheckoutOpen(false)}
-          onCloseCart={() => setCart(null)}
+          onCloseCart={() => setCart([])}
         />
       )}
     </div>
