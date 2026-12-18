@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BadgeCheck,
   ChevronDown,
+  ChevronRight,
   Clock3,
   Droplets,
   Phone,
@@ -52,6 +53,28 @@ function useOfferFont() {
     link.href =
       'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
     document.head.appendChild(link);
+  }, []);
+}
+
+function useOfferCtaStyles() {
+  useEffect(() => {
+    const id = 'offer-cta-anim';
+    if (document.getElementById(id)) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = `
+      @keyframes offer-cart-up {
+        from { transform: translateY(110%); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      @keyframes offer-cta-pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
+        50% { transform: scale(1.04); box-shadow: 0 10px 28px rgba(0,0,0,0.32), 0 0 0 6px rgba(10,10,10,0.12); }
+      }
+      .offer-cart-enter { animation: offer-cart-up 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+      .offer-cta-pulse { animation: offer-cta-pulse 0.9s ease-in-out 2; }
+    `;
+    document.head.appendChild(style);
   }, []);
 }
 
@@ -146,6 +169,7 @@ function usePreloadOfferImages() {
 
 export default function AdsOfferBook() {
   useOfferFont();
+  useOfferCtaStyles();
   usePreloadOfferImages();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
   const [cart, setCart] = useState<AdsOfferService[]>([]);
@@ -154,6 +178,18 @@ export default function AdsOfferBook() {
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [legalId, setLegalId] = useState<OfferLegalId | null>(null);
+  const [ctaPulse, setCtaPulse] = useState(false);
+  const prevCartLen = useRef(0);
+
+  useEffect(() => {
+    if (cart.length > prevCartLen.current) {
+      setCtaPulse(true);
+      const t = window.setTimeout(() => setCtaPulse(false), 2000);
+      prevCartLen.current = cart.length;
+      return () => window.clearTimeout(t);
+    }
+    prevCartLen.current = cart.length;
+  }, [cart.length]);
 
   const legalDoc = legalId
     ? OFFER_LEGAL_DOCS.find((d) => d.id === legalId) || null
@@ -759,52 +795,69 @@ export default function AdsOfferBook() {
         </div>
       </footer>
 
-      {/* Mobile sticky checkout — only when cart has items */}
+      {/* Mobile sticky checkout — floating, hard to miss */}
       {cart.length > 0 && !checkoutOpen && (
         <div
-          className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
+          className="offer-cart-enter pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 lg:hidden"
           style={{
-            borderColor: LINE,
             paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
           }}
         >
-          <div className="mx-auto flex max-w-3xl items-center gap-3">
-            <div className="relative shrink-0">
-              <img
-                src={cart[cart.length - 1].image}
-                alt=""
-                className="h-12 w-12 rounded-xl object-cover"
-              />
-              {cart.length > 1 && (
-                <span
-                  className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
-                  style={{ backgroundColor: ACCENT }}
-                >
-                  {cart.length}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold">
-                {cart.length === 1
-                  ? cart[0].title
-                  : `${cart.length} services in cart`}
-              </p>
-              <p className="text-[12px]" style={{ color: MUTED }}>
-                Total{' '}
-                <span className="font-extrabold" style={{ color: INK }}>
-                  {formatAdsInr(cartTotal)}
-                </span>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => openCheckout()}
-              className="rounded-xl px-5 py-3 text-[13px] font-extrabold text-white shadow-sm"
-              style={{ backgroundColor: ACCENT }}
+          <div
+            className="pointer-events-auto mx-auto max-w-3xl overflow-hidden rounded-2xl border bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.14),0_12px_32px_rgba(0,0,0,0.12)]"
+            style={{ borderColor: LINE }}
+          >
+            <div
+              className="px-3.5 py-2 text-center text-[11px] font-bold uppercase tracking-[0.08em]"
+              style={{ backgroundColor: ACCENT, color: 'white' }}
             >
-              Checkout
-            </button>
+              {cart.length === 1 ? '1 service ready' : `${cart.length} services ready`} · tap checkout
+            </div>
+            <div className="flex items-center gap-3 p-3.5">
+              <div className="relative shrink-0">
+                <img
+                  src={cart[cart.length - 1].image}
+                  alt=""
+                  className="h-14 w-14 rounded-xl object-cover ring-1 ring-black/5"
+                />
+                {cart.length > 1 && (
+                  <span
+                    className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
+                    style={{ backgroundColor: ACCENT }}
+                  >
+                    {cart.length}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-extrabold tracking-[-0.02em]">
+                  {cart.length === 1
+                    ? cart[0].title
+                    : `${cart.length} services in cart`}
+                </p>
+                <p className="mt-0.5 text-[13px]" style={{ color: MUTED }}>
+                  Total{' '}
+                  <span className="text-[15px] font-extrabold" style={{ color: INK }}>
+                    {formatAdsInr(cartTotal)}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openCheckout()}
+                className={cn(
+                  'inline-flex shrink-0 items-center gap-1 rounded-xl px-5 py-3.5 text-[14px] font-extrabold text-white',
+                  ctaPulse && 'offer-cta-pulse'
+                )}
+                style={{
+                  backgroundColor: ACCENT,
+                  boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+                }}
+              >
+                Checkout
+                <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+              </button>
+            </div>
           </div>
         </div>
       )}
