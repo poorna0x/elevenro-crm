@@ -112,17 +112,39 @@ function ServicePhoto({
   return (
     <div
       className={cn(
-        'relative shrink-0 overflow-hidden rounded-2xl bg-slate-100',
+        'relative shrink-0 overflow-hidden rounded-2xl bg-zinc-100',
         className
       )}
     >
-      <img src={src} alt={title} className="h-full w-full object-cover" loading="lazy" />
+      <img
+        src={src}
+        alt={title}
+        className="h-full w-full object-cover"
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
+      />
     </div>
   );
 }
 
+function usePreloadOfferImages() {
+  useEffect(() => {
+    const urls = [
+      ...ADS_OFFER_SERVICES.map((s) => s.image),
+      ...ADS_OFFER_CATEGORIES.map((c) => c.image),
+    ];
+    urls.forEach((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+    });
+  }, []);
+}
+
 export default function AdsOfferBook() {
   useOfferFont();
+  usePreloadOfferImages();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
   const [cart, setCart] = useState<AdsOfferService[]>([]);
   const [checkoutServices, setCheckoutServices] = useState<AdsOfferService[]>([]);
@@ -780,11 +802,16 @@ export default function AdsOfferBook() {
             onClick={() => setDetailsId(null)}
           />
           <div className="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-auto rounded-t-[1.75rem] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl">
-            <img
-              src={detailsService.image}
-              alt=""
-              className="mb-4 h-44 w-full rounded-2xl object-cover"
-            />
+            <div className="mb-4 h-44 w-full overflow-hidden rounded-2xl bg-zinc-100">
+              <img
+                src={detailsService.image}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+              />
+            </div>
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-lg font-extrabold tracking-[-0.02em]">
