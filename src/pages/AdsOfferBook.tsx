@@ -19,6 +19,7 @@ import AdsOfferLegalContent, {
 } from '@/components/AdsOfferLegalContent';
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
+  ADS_OFFER_BRANDS,
   ADS_OFFER_CATEGORIES,
   ADS_OFFER_FAQS,
   ADS_OFFER_SERVICES,
@@ -133,6 +134,7 @@ function usePreloadOfferImages() {
     const urls = [
       ...ADS_OFFER_SERVICES.map((s) => s.image),
       ...ADS_OFFER_CATEGORIES.map((c) => c.image),
+      ...ADS_OFFER_BRANDS.map((b) => b.image),
     ];
     urls.forEach((url) => {
       const img = new Image();
@@ -636,6 +638,33 @@ export default function AdsOfferBook() {
                 </div>
               </div>
             ))}
+
+            <section className="pt-1">
+              <h2 className="mb-4 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
+                Brands we service
+              </h2>
+              <div
+                className="grid grid-cols-3 gap-2.5 rounded-2xl border bg-white p-3 sm:grid-cols-4 sm:gap-3 sm:p-4 lg:grid-cols-6"
+                style={{ borderColor: LINE }}
+              >
+                {ADS_OFFER_BRANDS.map((brand) => (
+                  <div
+                    key={brand.id}
+                    className="flex aspect-[5/3] items-center justify-center overflow-hidden rounded-xl border bg-zinc-50/80 px-2.5 py-2 sm:aspect-[4/3]"
+                    style={{ borderColor: LINE }}
+                    title={brand.name}
+                  >
+                    <img
+                      src={brand.image}
+                      alt={brand.name}
+                      className="max-h-full max-w-full object-contain"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
 
             <section className="pt-1">
               <h2 className="mb-3 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">

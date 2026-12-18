@@ -94,6 +94,22 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
   },
 ];
 
+/** Brand tiles shown above FAQs — image-only logos. */
+export const ADS_OFFER_BRANDS: { id: string; name: string; image: string }[] = [
+  { id: 'kent', name: 'Kent', image: '/offer/brands/kent.jpg?v=1' },
+  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.jpg?v=1' },
+  { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.jpg?v=1' },
+  { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.jpg?v=1' },
+  { id: 'xiaomi', name: 'Xiaomi', image: '/offer/brands/xiaomi.jpg?v=1' },
+  { id: 'cuckoo', name: 'Cuckoo', image: '/offer/brands/cuckoo.jpg?v=1' },
+  { id: 'ao-smith', name: 'AO Smith', image: '/offer/brands/ao-smith.jpg?v=1' },
+  { id: 'havells', name: 'Havells', image: '/offer/brands/havells.jpg?v=1' },
+  { id: 'bluestar', name: 'Blue Star', image: '/offer/brands/bluestar.jpg?v=1' },
+  { id: 'zerob', name: 'Zero B', image: '/offer/brands/zerob.jpg?v=1' },
+  { id: 'lg', name: 'LG', image: '/offer/brands/lg.jpg?v=1' },
+  { id: 'samsung', name: 'Samsung', image: '/offer/brands/samsung.jpg?v=1' },
+];
+
 export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   {
     q: 'How do I book water purifier service near me in Bangalore?',
@@ -113,7 +129,7 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Which water purifier brands do you service?',
-    a: 'We service most common RO, UV and UF purifiers including Kent, Aquaguard, Livpure, Pureit, Zero B, Aquafresh and similar wall-mounted or under-sink units. Share your brand and model at booking so we can prepare.',
+    a: 'We service most common RO, UV and UF purifiers including Kent, Aquaguard, Livpure, Pureit, Xiaomi, Cuckoo, AO Smith, Havells, Blue Star, Zero B, LG, Samsung and similar wall-mounted or under-sink units. Share your brand and model at booking so we can prepare.',
   },
   {
     q: 'Do you offer same-day service in Bangalore?',
