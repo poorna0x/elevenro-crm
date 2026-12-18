@@ -170,28 +170,40 @@ function usePreloadOfferImages() {
   }, []);
 }
 
-function BrandLogoGrid({ brands }: { brands: AdsOfferBrand[] }) {
+function BrandLogoGrid({
+  brands,
+  showMore = false,
+}: {
+  brands: AdsOfferBrand[];
+  showMore?: boolean;
+}) {
   return (
-    <div
-      className="grid grid-cols-3 gap-2.5 rounded-2xl border bg-white p-3 sm:grid-cols-4 sm:gap-3 sm:p-4 lg:grid-cols-5"
-      style={{ borderColor: LINE }}
-    >
+    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
       {brands.map((brand) => (
         <div
           key={brand.id}
-          className="flex aspect-[5/3] items-center justify-center overflow-hidden rounded-xl border bg-zinc-50/80 px-2.5 py-2 sm:aspect-[4/3]"
-          style={{ borderColor: LINE }}
+          className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3] sm:px-4"
           title={brand.name}
         >
           <img
             src={brand.image}
             alt={`${brand.name} logo`}
             className="max-h-full max-w-full object-contain"
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
         </div>
       ))}
+      {showMore && (
+        <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3]">
+          <span
+            className="text-[13px] font-semibold tracking-[-0.01em] sm:text-[15px]"
+            style={{ color: MUTED }}
+          >
+            & more…
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -719,26 +731,29 @@ export default function AdsOfferBook() {
 
             <section className="space-y-8 pt-1">
               <div>
-                <h2 className="mb-4 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
-                  Brands we service
-                </h2>
-                <BrandLogoGrid brands={ADS_OFFER_BRANDS_SERVICED} />
+                <p
+                  className="mb-3 text-[15px] font-semibold tracking-[-0.01em] sm:text-[16px]"
+                  style={{ color: INK }}
+                >
+                  We service the following brands:
+                </p>
+                <BrandLogoGrid brands={ADS_OFFER_BRANDS_SERVICED} showMore />
               </div>
               <div>
-                <h2 className="mb-1 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
-                  Brands we don’t service
-                </h2>
-                <p className="mb-4 text-[13px] leading-relaxed sm:text-sm" style={{ color: MUTED }}>
-                  We currently don’t take jobs for these brands — please don’t book them on this page.
+                <p
+                  className="mb-3 text-[15px] font-semibold tracking-[-0.01em] sm:text-[16px]"
+                  style={{ color: INK }}
+                >
+                  Brands we don’t service:
                 </p>
                 <BrandLogoGrid brands={ADS_OFFER_BRANDS_UNSUPPORTED} />
               </div>
               <p className="text-[11px] leading-relaxed sm:text-xs" style={{ color: MUTED }}>
                 Brand names and logos are trademarks or registered trademarks of their respective owners.
                 ElevenRO is an independent service provider and is not affiliated with, endorsed by, or a
-                partner of Kent, Aquaguard, Eureka Forbes, Livpure, Pureit, AO Smith, Havells, Blue Star,
-                Zero B, LG, Samsung, Xiaomi, Cuckoo, Tata Swach, or any other brand shown. Logos are used
-                only to identify products we may or may not service.
+                partner of Aquaguard, Eureka Forbes, Kent, Pureit, Livpure, Havells, Xiaomi, Cuckoo, Tata
+                Swach, or any other brand shown. Logos are used only to identify products we may or may
+                not service. © respective trademark holders.
               </p>
             </section>
 
