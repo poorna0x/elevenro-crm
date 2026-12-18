@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Clock3,
   Droplets,
-  MapPin,
   Phone,
   ShieldCheck,
   ShoppingCart,
@@ -236,10 +235,6 @@ export default function AdsOfferBook() {
           <Link to="/" aria-label="ElevenRO home">
             <BrandMark size="lg" />
           </Link>
-          <div className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: MUTED }}>
-            <MapPin className="h-4 w-4" style={{ color: ACCENT }} />
-            Bangalore · Same-day slots
-          </div>
           <div className="flex items-center gap-3">
             <a
               href={PHONE_HREF}
@@ -697,12 +692,8 @@ export default function AdsOfferBook() {
             </nav>
           </div>
 
-          <div
-            className="mt-8 flex flex-col gap-2 border-t pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between"
-            style={{ borderColor: LINE, color: MUTED }}
-          >
+          <div className="mt-8 border-t pt-6 text-[12px]" style={{ borderColor: LINE, color: MUTED }}>
             <p>© {new Date().getFullYear()} ElevenRO. All rights reserved.</p>
-            <p>Serving Bangalore · Same-day slots when available</p>
           </div>
         </div>
       </footer>
