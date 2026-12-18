@@ -350,13 +350,13 @@ export default function AdsOfferBook() {
           <aside className="lg:sticky lg:top-28 lg:space-y-4">
             {/* Categories — mobile: horizontal chips; desktop: vertical cards */}
             <section
-              className="rounded-2xl border bg-white p-3.5 lg:p-5"
+              className="rounded-2xl border bg-white p-3 lg:p-5"
               style={{ borderColor: LINE }}
             >
               <h2 className="mb-3 hidden text-[15px] font-bold lg:block">Choose service type</h2>
 
               {/* Mobile category strip */}
-              <div className="flex gap-2.5 overflow-x-auto pb-0.5 lg:hidden">
+              <div className="-mx-0.5 flex gap-2 overflow-x-auto px-0.5 py-0.5 lg:hidden">
                 {ADS_OFFER_CATEGORIES.map((cat) => {
                   const active = cat.id === activeCategory;
                   return (
@@ -364,19 +364,16 @@ export default function AdsOfferBook() {
                       key={cat.id}
                       type="button"
                       onClick={() => scrollToCategory(cat.id)}
-                      className={cn(
-                        'flex min-w-[9.5rem] shrink-0 items-center gap-2.5 rounded-2xl border-2 px-2.5 py-2 text-left transition',
-                        active ? 'bg-white' : 'bg-slate-50'
-                      )}
+                      className="flex min-w-[9.25rem] shrink-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left outline-none transition focus-visible:outline-none"
                       style={{
-                        borderColor: active ? ACCENT : 'transparent',
-                        boxShadow: active ? `0 0 0 1px ${ACCENT}` : `inset 0 0 0 1px ${LINE}`,
+                        borderColor: active ? ACCENT : LINE,
+                        backgroundColor: active ? ACCENT_SOFT : 'white',
                       }}
                     >
                       <img
                         src={cat.image}
                         alt=""
-                        className="h-11 w-11 rounded-xl object-cover"
+                        className="h-10 w-10 rounded-lg object-cover"
                         loading="lazy"
                       />
                       <span
@@ -384,6 +381,7 @@ export default function AdsOfferBook() {
                           'text-[12px] leading-snug',
                           active ? 'font-bold' : 'font-semibold'
                         )}
+                        style={{ color: INK }}
                       >
                         {cat.label}
                       </span>
@@ -392,8 +390,8 @@ export default function AdsOfferBook() {
                 })}
               </div>
 
-              {/* Desktop category grid */}
-              <div className="hidden gap-3 lg:grid lg:grid-cols-1">
+              {/* Desktop category list */}
+              <div className="hidden gap-2.5 lg:grid lg:grid-cols-1">
                 {ADS_OFFER_CATEGORIES.map((cat) => {
                   const active = cat.id === activeCategory;
                   return (
@@ -401,19 +399,16 @@ export default function AdsOfferBook() {
                       key={cat.id}
                       type="button"
                       onClick={() => scrollToCategory(cat.id)}
-                      className={cn(
-                        'flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition hover:bg-slate-50',
-                        active ? 'bg-white' : 'bg-slate-50/60'
-                      )}
+                      className="flex items-center gap-3 rounded-xl border p-3 text-left outline-none transition hover:bg-zinc-50 focus-visible:outline-none"
                       style={{
                         borderColor: active ? ACCENT : LINE,
-                        backgroundColor: active ? ACCENT_SOFT : undefined,
+                        backgroundColor: active ? ACCENT_SOFT : 'white',
                       }}
                     >
                       <img
                         src={cat.image}
                         alt=""
-                        className="h-16 w-16 rounded-xl object-cover"
+                        className="h-14 w-14 rounded-lg object-cover"
                         loading="lazy"
                       />
                       <span
@@ -421,6 +416,7 @@ export default function AdsOfferBook() {
                           'text-[14px] leading-snug',
                           active ? 'font-bold' : 'font-semibold'
                         )}
+                        style={{ color: INK }}
                       >
                         {cat.label}
                       </span>
