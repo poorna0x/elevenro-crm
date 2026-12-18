@@ -1,5 +1,7 @@
 import { shouldIndexPath } from '@/lib/publicSiteSeo';
-import { PUBLIC_SERVICE_VISIT_START_INR } from '@/lib/publicServicePricing';
+
+/** Conversion value for Ads/GA4 lead events (matches /offer visit floor). */
+const BOOK_CONVERSION_VALUE_INR = 199;
 
 declare global {
   interface Window {
@@ -216,7 +218,7 @@ export function trackGenerateLead(params?: {
   if (!gtagReady()) return;
   window.gtag?.('event', 'generate_lead', {
     currency: 'INR',
-    value: PUBLIC_SERVICE_VISIT_START_INR,
+    value: BOOK_CONVERSION_VALUE_INR,
     ...(params?.service ? { service_name: params.service } : {}),
     ...(params?.serviceType ? { service_type: params.serviceType } : {}),
   });
@@ -231,7 +233,7 @@ export function trackGoogleAdsBookConversion(): void {
   window.gtag?.('event', 'conversion', {
     send_to: `${adsId}/${label}`,
     currency: 'INR',
-    value: PUBLIC_SERVICE_VISIT_START_INR,
+    value: BOOK_CONVERSION_VALUE_INR,
   });
 }
 
