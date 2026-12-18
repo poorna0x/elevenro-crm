@@ -55,7 +55,7 @@ const HeroSection = () => {
         </h1>
 
         <p className="text-lg md:text-xl text-primary-foreground/75 max-w-2xl mx-auto text-balance">
-          Expert water purifier installation, servicing, and repair. Service visits start from ₹199 — filters and parts extra.
+          Expert water purifier installation, servicing, and repair. We ensure every drop you drink is safe, clean, and refreshing.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6 items-center">
@@ -64,7 +64,7 @@ const HeroSection = () => {
             onClick={handleBookService}
             className="text-sm sm:text-base h-12 w-full max-w-[280px] sm:w-auto sm:min-w-[200px] px-6 sm:px-8 min-h-[48px] shadow-lg border-0"
           >
-            Book from ₹199
+            Book Service Now
           </Button>
           <Button
             asChild
@@ -76,9 +76,9 @@ const HeroSection = () => {
         </div>
 
         <div className="pt-6 text-sm text-primary-foreground/80 space-y-1">
-          <div>Service from ₹199 · parts extra</div>
           <div>Same-day service available</div>
-          <div>All brands · genuine spare parts</div>
+          <div>All brands service supported</div>
+          <div>Genuine spare parts</div>
         </div>
       </div>
     </section>

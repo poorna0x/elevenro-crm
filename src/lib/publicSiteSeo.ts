@@ -512,7 +512,7 @@ export function buildLocationServiceJsonLd(
     serviceType: 'RO Water Purifier Service',
     offers: {
       '@type': 'Offer',
-      price: '199',
+      price: '300',
       priceCurrency: 'INR',
       availability: 'https://schema.org/InStock',
       areaServed: { '@type': 'City', name: 'Bengaluru', alternateName: 'Bangalore' },

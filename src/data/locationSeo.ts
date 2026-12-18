@@ -517,7 +517,7 @@ export function buildLocationFaqItems(
     },
     {
       question: `What is the RO repair cost in ${loc.name}?`,
-      answer: `RO repair in ${place} typically starts from ₹199 (visit/diagnosis; parts extra). RO installation from ₹499, filter replacement from ₹1,799, and AMC plans are available. Transparent pricing with no hidden charges.`,
+      answer: `RO repair in ${place} typically starts from ₹300. RO installation costs ₹1500–3000, filter replacement ₹500–2000, and AMC plans are available. Transparent pricing with no hidden charges.`,
     },
     {
       question: `Is same-day RO service available in ${loc.name}?`,
@@ -623,7 +623,7 @@ export function buildLocationTitle(loc: LocationSEO, brandName = 'Hydrogen RO'):
   return `RO, Commercial Plant & Softener in ${loc.name} ${suffix} | ${brandName}`;
 }
 
-export function buildLocationDescription(loc: LocationSEO, brandName = 'Hydrogen RO', phone = '+91-9886944288'): string {
+export function buildLocationDescription(loc: LocationSEO, brandName = 'Hydrogen RO', phone = '+91-8884944288'): string {
   const place =
     loc.region === 'Bengaluru'
       ? `${loc.name}, Bengaluru`
