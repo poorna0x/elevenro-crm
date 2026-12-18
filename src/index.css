@@ -527,7 +527,9 @@
       z-index: 11 !important;
     }
     
-    /* Safari mobile scroll fix - prevent visual duplication during scroll */
+    /* Safari mobile scroll fix - prevent visual duplication during scroll.
+       Keep the layer on the overlay only. Forcing transform on every child
+       overrides map pins, search icons, and Google Maps tile positioning. */
     .fixed.inset-0 {
       -webkit-transform: translateZ(0) !important;
       transform: translateZ(0) !important;
@@ -536,14 +538,6 @@
       -webkit-perspective: 1000 !important;
       perspective: 1000 !important;
       will-change: transform !important;
-    }
-    
-    /* Prevent scroll-related visual artifacts */
-    .fixed.inset-0 * {
-      -webkit-transform: translateZ(0) !important;
-      transform: translateZ(0) !important;
-      -webkit-backface-visibility: hidden !important;
-      backface-visibility: hidden !important;
     }
     
     /* Mobile button color fixes */
