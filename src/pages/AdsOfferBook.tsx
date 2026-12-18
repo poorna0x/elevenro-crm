@@ -127,16 +127,15 @@ export default function AdsOfferBook() {
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const visibleSections = useMemo(() => {
-    const all = ADS_OFFER_CATEGORIES.map((cat) => ({
-      id: cat.id,
-      sectionTitle: cat.sectionTitle,
-      items: ADS_OFFER_SERVICES.filter((s) => s.categoryId === cat.id),
-    }));
-    const selected = all.filter((s) => s.id === activeCategory);
-    const rest = all.filter((s) => s.id !== activeCategory);
-    return [...selected, ...rest];
-  }, [activeCategory]);
+  const visibleSections = useMemo(
+    () =>
+      ADS_OFFER_CATEGORIES.map((cat) => ({
+        id: cat.id,
+        sectionTitle: cat.sectionTitle,
+        items: ADS_OFFER_SERVICES.filter((s) => s.categoryId === cat.id),
+      })),
+    []
+  );
 
   const cartTotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.priceInr, 0),
