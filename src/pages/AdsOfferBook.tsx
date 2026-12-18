@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ChevronDown,
@@ -8,13 +8,12 @@ import {
   ShoppingCart,
   X,
 } from 'lucide-react';
-import { markWebsiteBookDoor } from '@/lib/websiteBookingDoor';
+import AdsOfferCheckout from '@/components/AdsOfferCheckout';
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
   ADS_OFFER_CATEGORIES,
   ADS_OFFER_FAQS,
   ADS_OFFER_SERVICES,
-  buildAdsBookUrl,
   formatAdsInr,
   type AdsOfferCategoryId,
   type AdsOfferService,
@@ -28,50 +27,18 @@ const INK = '#1D1D1F';
 const MUTED = '#6E6E73';
 const LINE = '#E5E5EA';
 
-function CategoryTileArt({ id }: { id: AdsOfferCategoryId }) {
-  if (id === 'repair') {
-    return (
-      <div className="relative h-full w-full bg-gradient-to-br from-slate-100 to-white p-2">
-        <div className="absolute left-2 top-2 h-12 w-9 rounded-md bg-white shadow-sm border border-slate-200">
-          <div className="mx-1 mt-1 h-2 rounded-sm bg-sky-200" />
-          <div className="mx-1.5 mt-2 space-y-1">
-            <div className="h-1 rounded bg-slate-300" />
-            <div className="h-1 rounded bg-slate-200" />
-          </div>
-        </div>
-        <div className="absolute bottom-2 right-2 h-8 w-6 rounded bg-sky-100 border border-sky-200" />
-        <div className="absolute bottom-3 right-9 h-5 w-5 rounded-full bg-amber-100 border border-amber-200" />
-      </div>
-    );
-  }
-  return (
-    <div className="relative h-full w-full bg-gradient-to-br from-slate-100 to-white p-2">
-      <div className="absolute left-3 top-2 h-11 w-8 rounded-md bg-slate-700/90">
-        <div className="mx-1 mt-1 h-2 rounded-sm bg-sky-300/70" />
-      </div>
-      <div className="absolute bottom-2 right-2 h-7 w-10 rounded border border-dashed border-slate-400 bg-white/80" />
-    </div>
-  );
-}
-
-function ServicePhoto({ title }: { title: string }) {
+function ServicePhoto({ src, title }: { src: string; title: string }) {
   return (
     <div className="relative h-[7.5rem] w-[7.5rem] shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[8.25rem] sm:w-[8.25rem]">
-      <img
-        src="/hero-water.jpg"
-        alt=""
-        className="h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-      <span className="sr-only">{title}</span>
+      <img src={src} alt={title} className="h-full w-full object-cover" loading="lazy" />
     </div>
   );
 }
 
 export default function AdsOfferBook() {
-  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
   const [cart, setCart] = useState<AdsOfferService | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -107,10 +74,10 @@ export default function AdsOfferBook() {
     trackBookStart(service.service);
   };
 
-  const handleBook = (service: AdsOfferService) => {
-    markWebsiteBookDoor();
+  const openCheckout = (service: AdsOfferService) => {
+    setCart(service);
+    setCheckoutOpen(true);
     trackBookStart(service.service);
-    navigate(buildAdsBookUrl(service));
   };
 
   const detailsService = detailsId
@@ -118,9 +85,9 @@ export default function AdsOfferBook() {
     : null;
 
   return (
-    <div className="min-h-screen bg-white text-[color:var(--ink)]" style={{ ['--ink' as string]: INK }}>
+    <div className="min-h-screen bg-white" style={{ color: INK }}>
       {/* Mobile header */}
-      <header className="sticky top-0 z-40 border-b bg-white lg:hidden" style={{ borderColor: LINE }}>
+      <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur lg:hidden" style={{ borderColor: LINE }}>
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <Link
             to="/"
@@ -128,7 +95,7 @@ export default function AdsOfferBook() {
             style={{ borderColor: LINE }}
             aria-label="Go back"
           >
-            <ArrowLeft className="h-4 w-4" style={{ color: INK }} />
+            <ArrowLeft className="h-4 w-4" />
           </Link>
           <img src="/elevenrofulloogo.webp" alt="Eleven RO" className="h-7 w-auto max-w-[130px] object-contain" />
           <button
@@ -138,7 +105,7 @@ export default function AdsOfferBook() {
             style={{ borderColor: LINE }}
             aria-label="Search"
           >
-            <Search className="h-4 w-4" style={{ color: INK }} />
+            <Search className="h-4 w-4" />
           </button>
         </div>
         {searchOpen && (
@@ -156,7 +123,7 @@ export default function AdsOfferBook() {
       </header>
 
       {/* Desktop header */}
-      <header className="sticky top-0 z-40 hidden border-b bg-white lg:block" style={{ borderColor: LINE }}>
+      <header className="sticky top-0 z-40 hidden border-b bg-white/95 backdrop-blur lg:block" style={{ borderColor: LINE }}>
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
           <Link to="/" className="shrink-0">
             <img src="/elevenrofulloogo.webp" alt="Eleven RO" className="h-8 w-auto object-contain" />
@@ -186,24 +153,14 @@ export default function AdsOfferBook() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
-        {/* Mobile title */}
-        <h1
-          className="mb-4 text-[18px] font-semibold leading-snug lg:hidden"
-          style={{ color: INK }}
-        >
+        <h1 className="mb-4 text-[18px] font-semibold leading-snug lg:hidden">
           Water Purifier Service &amp; Repair in Bangalore
         </h1>
 
-        <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8 lg:items-start">
-          {/* Left column (desktop) / category strip (mobile) */}
+        <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8">
           <aside className="lg:sticky lg:top-24 lg:space-y-4">
-            <section
-              className="rounded-2xl border bg-white p-4 lg:p-5"
-              style={{ borderColor: LINE }}
-            >
-              <h2 className="mb-3 text-base font-semibold" style={{ color: INK }}>
-                Choose a Service Type
-              </h2>
+            <section className="rounded-2xl border bg-white p-4 lg:p-5" style={{ borderColor: LINE }}>
+              <h2 className="mb-3 text-base font-semibold">Choose a Service Type</h2>
               <div className="flex gap-4 overflow-x-auto pb-1 lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible">
                 {ADS_OFFER_CATEGORIES.map((cat) => {
                   const active = cat.id === activeCategory && !query.trim();
@@ -227,14 +184,18 @@ export default function AdsOfferBook() {
                         )}
                         style={{ boxShadow: active ? 'none' : `inset 0 0 0 1px ${LINE}` }}
                       >
-                        <CategoryTileArt id={cat.id} />
+                        <img
+                          src={cat.image}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
                       </div>
                       <span
                         className={cn(
                           'text-[12px] leading-snug lg:text-[13px]',
                           active ? 'font-semibold' : 'font-medium'
                         )}
-                        style={{ color: INK }}
                       >
                         {cat.label}
                       </span>
@@ -244,28 +205,25 @@ export default function AdsOfferBook() {
               </div>
             </section>
 
-            {/* Desktop cart */}
-            <section
-              className="hidden rounded-2xl border bg-white p-5 lg:block"
-              style={{ borderColor: LINE }}
-            >
-              <h2 className="mb-4 text-base font-semibold" style={{ color: INK }}>
-                Your Cart
-              </h2>
+            <section className="hidden rounded-2xl border bg-white p-5 lg:block" style={{ borderColor: LINE }}>
+              <h2 className="mb-4 text-base font-semibold">Your Cart</h2>
               {!cart ? (
                 <div className="flex flex-col items-center gap-2 py-8 text-center">
-                  <ShoppingCart className="h-6 w-6" style={{ color: INK }} />
+                  <ShoppingCart className="h-6 w-6" />
                   <p className="text-sm" style={{ color: MUTED }}>
                     No items in your cart
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold" style={{ color: INK }}>
-                        {cart.title}
-                      </p>
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={cart.image}
+                      alt=""
+                      className="h-14 w-14 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">{cart.title}</p>
                       <p className="mt-1 text-sm" style={{ color: MUTED }}>
                         {cart.priceLabel}{' '}
                         <span className="font-semibold" style={{ color: INK }}>
@@ -284,31 +242,25 @@ export default function AdsOfferBook() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleBook(cart)}
+                    onClick={() => openCheckout(cart)}
                     className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white"
                     style={{ backgroundColor: ACCENT }}
                   >
-                    Book now
+                    Checkout
                   </button>
                 </div>
               )}
             </section>
           </aside>
 
-          {/* Services column */}
           <section className="mt-6 space-y-8 lg:mt-0">
-            <h1
-              className="mb-2 hidden text-2xl font-semibold tracking-tight lg:block"
-              style={{ color: INK }}
-            >
+            <h1 className="mb-2 hidden text-2xl font-semibold tracking-tight lg:block">
               Water Purifier Service &amp; Repair in Bangalore
             </h1>
 
             {visibleSections.map((sec) => (
               <div key={String(sec.id)} id={`offer-section-${sec.id}`} className="scroll-mt-28">
-                <h2 className="mb-3 text-xl font-semibold" style={{ color: INK }}>
-                  {sec.sectionTitle}
-                </h2>
+                <h2 className="mb-3 text-xl font-semibold">{sec.sectionTitle}</h2>
                 <div
                   className="divide-y overflow-visible rounded-2xl border bg-white"
                   style={{ borderColor: LINE }}
@@ -322,7 +274,7 @@ export default function AdsOfferBook() {
                       <article key={service.id} className="overflow-visible p-4 pb-7 sm:p-5 sm:pb-8">
                         <div className="flex gap-3 sm:gap-4">
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-[15px] font-semibold leading-snug sm:text-base" style={{ color: INK }}>
+                            <h3 className="text-[15px] font-semibold leading-snug sm:text-base">
                               {service.title}
                             </h3>
                             <p className="mt-2 text-sm" style={{ color: MUTED }}>
@@ -345,7 +297,7 @@ export default function AdsOfferBook() {
                           </div>
 
                           <div className="relative shrink-0 pb-2">
-                            <ServicePhoto title={service.title} />
+                            <ServicePhoto src={service.image} title={service.title} />
                             <button
                               type="button"
                               onClick={() => handleAdd(service)}
@@ -364,11 +316,8 @@ export default function AdsOfferBook() {
               </div>
             ))}
 
-            {/* FAQ */}
             <section className="pt-2">
-              <h2 className="mb-3 text-xl font-semibold" style={{ color: INK }}>
-                Frequently Asked Questions
-              </h2>
+              <h2 className="mb-3 text-xl font-semibold">Frequently Asked Questions</h2>
               <div className="divide-y rounded-2xl border bg-white" style={{ borderColor: LINE }}>
                 {ADS_OFFER_FAQS.map((faq, idx) => {
                   const open = openFaq === idx;
@@ -379,9 +328,7 @@ export default function AdsOfferBook() {
                         onClick={() => setOpenFaq(open ? null : idx)}
                         className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
                       >
-                        <span className="text-sm font-semibold sm:text-[15px]" style={{ color: INK }}>
-                          {faq.q}
-                        </span>
+                        <span className="text-sm font-semibold sm:text-[15px]">{faq.q}</span>
                         <ChevronDown
                           className={cn('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')}
                           style={{ color: MUTED }}
@@ -404,8 +351,7 @@ export default function AdsOfferBook() {
         </div>
       </main>
 
-      {/* Mobile sticky cart bar */}
-      {cart && (
+      {cart && !checkoutOpen && (
         <div
           className="fixed inset-x-0 bottom-0 z-40 border-t bg-white px-4 py-3 lg:hidden"
           style={{
@@ -414,27 +360,25 @@ export default function AdsOfferBook() {
           }}
         >
           <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <img src={cart.image} alt="" className="h-11 w-11 rounded-lg object-cover" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold" style={{ color: INK }}>
-                {cart.title}
-              </p>
+              <p className="truncate text-sm font-semibold">{cart.title}</p>
               <p className="text-xs" style={{ color: MUTED }}>
                 {cart.priceLabel} {formatAdsInr(cart.priceInr)}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => handleBook(cart)}
+              onClick={() => openCheckout(cart)}
               className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
               style={{ backgroundColor: ACCENT }}
             >
-              Book now
+              Checkout
             </button>
           </div>
         </div>
       )}
 
-      {/* Details sheet */}
       {detailsService && (
         <div className="fixed inset-0 z-50">
           <button
@@ -443,12 +387,15 @@ export default function AdsOfferBook() {
             aria-label="Close details"
             onClick={() => setDetailsId(null)}
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:left-1/2 sm:bottom-auto sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl">
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl">
+            <img
+              src={detailsService.image}
+              alt=""
+              className="mb-4 h-40 w-full rounded-xl object-cover"
+            />
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold" style={{ color: INK }}>
-                  {detailsService.title}
-                </h3>
+                <h3 className="text-lg font-semibold">{detailsService.title}</h3>
                 <p className="mt-1 text-sm" style={{ color: MUTED }}>
                   {detailsService.priceLabel}{' '}
                   <span className="font-semibold" style={{ color: INK }}>
@@ -487,6 +434,13 @@ export default function AdsOfferBook() {
         </div>
       )}
 
+      {checkoutOpen && cart && (
+        <AdsOfferCheckout
+          service={cart}
+          onBack={() => setCheckoutOpen(false)}
+          onCloseCart={() => setCart(null)}
+        />
+      )}
     </div>
   );
 }

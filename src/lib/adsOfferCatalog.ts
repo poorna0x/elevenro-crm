@@ -12,7 +12,8 @@ export type AdsOfferService = {
   priceInr: number;
   summary: string;
   details: string[];
-  /** Prefills the real /book form */
+  image: string;
+  /** Prefills / creates the booking */
   serviceType: 'RO' | 'SOFTENER';
   service: string;
 };
@@ -21,14 +22,21 @@ export type AdsOfferCategory = {
   id: AdsOfferCategoryId;
   label: string;
   sectionTitle: string;
+  image: string;
 };
 
 export const ADS_OFFER_CATEGORIES: AdsOfferCategory[] = [
-  { id: 'repair', label: 'Repair & Check-up', sectionTitle: 'Repair & Check-up' },
+  {
+    id: 'repair',
+    label: 'Repair & Check-up',
+    sectionTitle: 'Repair & Check-up',
+    image: '/offer/cat-repair.jpg',
+  },
   {
     id: 'install',
     label: 'Installation & Uninstallation',
     sectionTitle: 'Installation & Uninstallation',
+    image: '/offer/cat-install.jpg',
   },
 ];
 
@@ -46,6 +54,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Covers low flow, leaks, noise and warning lights',
       'Parts and further repairs quoted before work',
     ],
+    image: '/offer/checkup.jpg',
     serviceType: 'RO',
     service: 'Inspection',
   },
@@ -62,6 +71,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Leak check and basic user briefing after install',
       'Extra plumbing or wiring quoted separately',
     ],
+    image: '/offer/install.jpg',
     serviceType: 'RO',
     service: 'Installation',
   },
@@ -78,6 +88,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Caps and seals left secure after removal',
       'Reinstallation at another address is a separate booking',
     ],
+    image: '/offer/uninstall.jpg',
     serviceType: 'RO',
     service: 'Un-Installation',
   },
@@ -86,15 +97,15 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
 export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   {
     q: 'How do I book water purifier service near me in Bangalore?',
-    a: 'Choose a purifier check-up, wall-mounted installation or uninstallation. Review the offer price, then continue to book with your address in Bengaluru. Share brand, model and the issue so our technician can prepare. Availability depends on your exact location and schedule.',
+    a: 'Choose a purifier check-up, wall-mounted installation or uninstallation. Review the offer price, add it to cart, then checkout with your Bengaluru address. Share brand, model and the issue so our technician can prepare.',
   },
   {
     q: 'What does a water purifier check-up cover?',
-    a: 'A technician inspects low flow, accessible leaks, unusual noise, warning indicators or a unit that is not operating. Further repairs or replacement parts need an estimate and your approval. A service visit does not certify drinking-water quality.',
+    a: 'A technician inspects low flow, accessible leaks, unusual noise, warning indicators or a unit that is not operating. Further repairs or replacement parts need an estimate and your approval.',
   },
   {
     q: 'How much does water purifier service cost on this offer?',
-    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. These are listed visit prices for one purifier. Filters, membranes, extra plumbing or electrical work are quoted separately. Standard website prices remain ₹399 / ₹499 outside this offer page.',
+    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. Filters, membranes, extra plumbing or electrical work are quoted separately. Standard website prices remain ₹399 / ₹499 outside this offer page.',
   },
   {
     q: 'Are replacement filters and membranes included?',
@@ -104,13 +115,4 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
 
 export function formatAdsInr(amount: number): string {
   return `₹${amount.toLocaleString('en-IN')}`;
-}
-
-export function buildAdsBookUrl(service: AdsOfferService): string {
-  const params = new URLSearchParams({
-    serviceType: service.serviceType,
-    service: service.service,
-    from: 'offer',
-  });
-  return `/book?${params.toString()}`;
 }
