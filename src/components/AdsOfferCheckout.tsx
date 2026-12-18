@@ -436,6 +436,12 @@ export default function AdsOfferCheckout({
               </span>
             </div>
           )}
+          <p
+            className="border-t pt-3 text-[12px] font-medium leading-snug"
+            style={{ borderColor: LINE, color: MUTED }}
+          >
+            No price hike on the final booking page — what you see here is what you pay for these services.
+          </p>
         </div>
 
         {step === 1 && (

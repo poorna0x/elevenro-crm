@@ -397,7 +397,7 @@ export default function AdsOfferBook() {
             Water purifier service from ₹199
           </h1>
           <p className="mt-1.5 text-[13px] leading-snug" style={{ color: MUTED }}>
-            Trained technicians · Parts quoted before work · Book in 2 minutes
+            Clear prices · No hike on the final booking page · Book in 2 minutes
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <span
@@ -434,7 +434,8 @@ export default function AdsOfferBook() {
                 </h1>
                 <p className="mt-3 max-w-lg text-[15px] leading-relaxed" style={{ color: MUTED }}>
                   Pick a check-up, wall install or uninstall. Clear prices, trained
-                  technicians, and checkout on this page.
+                  technicians, and checkout on this page — with no price hike on the
+                  final booking page.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <TrustPill icon={Clock3} label="Same-day slots" />
