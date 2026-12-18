@@ -568,7 +568,7 @@ export default function AdsOfferBook() {
                   <TrustPill icon={Clock3} label="Same-day slots" />
                   <TrustPill icon={ShieldCheck} label="Parts quoted first" />
                   <TrustPill icon={BadgeCheck} label="Trained techs" />
-                  <TrustPill icon={Star} label="4.8★ local service" />
+                  <TrustPill icon={Star} label="5★ local service" />
                 </div>
               </div>
               <div
