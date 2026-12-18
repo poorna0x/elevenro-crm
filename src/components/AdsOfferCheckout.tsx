@@ -39,6 +39,8 @@ const ACCENT = '#6B46C1';
 const INK = '#1D1D1F';
 const MUTED = '#6E6E73';
 const LINE = '#E5E5EA';
+const OFFER_FONT =
+  '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 type Props = {
   service: AdsOfferService;
@@ -288,7 +290,10 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
 
   if (done) {
     return (
-      <div className="fixed inset-0 z-[60] overflow-y-auto bg-white">
+      <div
+        className="fixed inset-0 z-[60] overflow-y-auto bg-white antialiased"
+        style={{ fontFamily: OFFER_FONT }}
+      >
         <div className="mx-auto flex min-h-full max-w-lg flex-col px-4 py-8">
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <div
@@ -297,7 +302,7 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
             >
               <Check className="h-8 w-8" style={{ color: ACCENT }} />
             </div>
-            <h2 className="text-2xl font-semibold" style={{ color: INK }}>
+            <h2 className="text-2xl font-bold tracking-[-0.02em]" style={{ color: INK }}>
               Booking confirmed
             </h2>
             <p className="mt-2 text-sm" style={{ color: MUTED }}>
@@ -321,7 +326,10 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
   }
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#F7F7F8]">
+    <div
+      className="fixed inset-0 z-[60] overflow-y-auto bg-[#F7F7F8] antialiased"
+      style={{ fontFamily: OFFER_FONT }}
+    >
       <div className="sticky top-0 z-10 border-b bg-white" style={{ borderColor: LINE }}>
         <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4">
           <button
@@ -334,10 +342,10 @@ export default function AdsOfferCheckout({ service, onBack, onCloseCart }: Props
             <ArrowLeft className="h-4 w-4" style={{ color: INK }} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold" style={{ color: INK }}>
+            <p className="truncate text-sm font-bold tracking-[-0.01em]" style={{ color: INK }}>
               Checkout
             </p>
-            <p className="truncate text-xs" style={{ color: MUTED }}>
+            <p className="truncate text-xs font-medium" style={{ color: MUTED }}>
               Step {step} of 4 · {stepLabel}
             </p>
           </div>

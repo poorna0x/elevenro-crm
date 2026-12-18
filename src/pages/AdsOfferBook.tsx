@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -26,6 +26,21 @@ const ACCENT_SOFT = '#F3EEFF';
 const INK = '#1D1D1F';
 const MUTED = '#6E6E73';
 const LINE = '#E5E5EA';
+const OFFER_FONT =
+  '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+function useOfferFont() {
+  useEffect(() => {
+    const id = 'offer-plus-jakarta';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+    document.head.appendChild(link);
+  }, []);
+}
 
 function ServicePhoto({ src, title }: { src: string; title: string }) {
   return (
@@ -36,6 +51,7 @@ function ServicePhoto({ src, title }: { src: string; title: string }) {
 }
 
 export default function AdsOfferBook() {
+  useOfferFont();
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
   const [cart, setCart] = useState<AdsOfferService | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -85,7 +101,10 @@ export default function AdsOfferBook() {
     : null;
 
   return (
-    <div className="min-h-screen bg-white" style={{ color: INK }}>
+    <div
+      className="min-h-screen bg-white antialiased"
+      style={{ color: INK, fontFamily: OFFER_FONT }}
+    >
       {/* Mobile header */}
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur lg:hidden" style={{ borderColor: LINE }}>
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
@@ -115,7 +134,7 @@ export default function AdsOfferBook() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for water purifier service"
               className="w-full rounded-full border px-4 py-2.5 text-sm outline-none focus:ring-2"
-              style={{ borderColor: LINE, ['--tw-ring-color' as string]: ACCENT }}
+              style={{ borderColor: LINE, fontFamily: OFFER_FONT, ['--tw-ring-color' as string]: ACCENT }}
               autoFocus
             />
           </div>
@@ -153,7 +172,7 @@ export default function AdsOfferBook() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
-        <h1 className="mb-4 text-[18px] font-semibold leading-snug lg:hidden">
+        <h1 className="mb-5 text-[20px] font-bold tracking-[-0.02em] leading-snug lg:hidden">
           Water Purifier Service &amp; Repair in Bangalore
         </h1>
 
@@ -254,13 +273,13 @@ export default function AdsOfferBook() {
           </aside>
 
           <section className="mt-6 space-y-8 lg:mt-0">
-            <h1 className="mb-2 hidden text-2xl font-semibold tracking-tight lg:block">
+            <h1 className="mb-3 hidden text-[28px] font-bold tracking-[-0.03em] leading-tight lg:block">
               Water Purifier Service &amp; Repair in Bangalore
             </h1>
 
             {visibleSections.map((sec) => (
               <div key={String(sec.id)} id={`offer-section-${sec.id}`} className="scroll-mt-28">
-                <h2 className="mb-3 text-xl font-semibold">{sec.sectionTitle}</h2>
+                <h2 className="mb-3 text-[22px] font-bold tracking-[-0.02em]">{sec.sectionTitle}</h2>
                 <div
                   className="divide-y overflow-visible rounded-2xl border bg-white"
                   style={{ borderColor: LINE }}
@@ -274,22 +293,22 @@ export default function AdsOfferBook() {
                       <article key={service.id} className="overflow-visible p-4 pb-7 sm:p-5 sm:pb-8">
                         <div className="flex gap-3 sm:gap-4">
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-[15px] font-semibold leading-snug sm:text-base">
+                            <h3 className="text-[15px] font-bold leading-snug tracking-[-0.01em] sm:text-[16px]">
                               {service.title}
                             </h3>
-                            <p className="mt-2 text-sm" style={{ color: MUTED }}>
+                            <p className="mt-2 text-[13px] font-medium" style={{ color: MUTED }}>
                               {service.priceLabel}{' '}
-                              <span className="font-semibold" style={{ color: INK }}>
+                              <span className="font-bold" style={{ color: INK }}>
                                 {formatAdsInr(service.priceInr)}
                               </span>
                             </p>
-                            <p className="mt-2 text-sm leading-relaxed" style={{ color: MUTED }}>
+                            <p className="mt-2 text-[13px] leading-relaxed" style={{ color: MUTED }}>
                               • {service.summary}
                             </p>
                             <button
                               type="button"
                               onClick={() => setDetailsId(service.id)}
-                              className="mt-2 text-[13px] font-semibold"
+                              className="mt-2.5 text-[13px] font-bold"
                               style={{ color: ACCENT }}
                             >
                               View details
