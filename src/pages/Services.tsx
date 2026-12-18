@@ -16,6 +16,12 @@ import { PUBLIC_AMC_PLANS, formatPublicAmcInr, PUBLIC_AMC_TAGLINE } from '@/lib/
 import { getPublicSiteKey } from '@/lib/websiteSiteKey';
 import { resolveProductServiceKind, productServicePageCopy } from '@/lib/publicProductService';
 import PublicProductServiceBody from '@/components/public/PublicProductServiceBody';
+import {
+  PUBLIC_INSTALL_START_INR,
+  PUBLIC_PRICE_LINES,
+  PUBLIC_SERVICE_VISIT_START_INR,
+  PUBLIC_SOFTENER_START_INR,
+} from '@/lib/publicServicePricing';
 
 const serviceCardClass =
   'border-sky-100 dark:border-sky-500/15 hover:shadow-lg transition-all duration-300 h-full';
@@ -40,7 +46,7 @@ const Services = () => {
       "@type": "Offer",
       "name": "RO Installation",
       "description": "Professional RO water purifier installation service",
-      "price": "499",
+      "price": String(PUBLIC_INSTALL_START_INR),
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock"
     },
@@ -48,7 +54,7 @@ const Services = () => {
       "@type": "Offer",
       "name": "RO Service",
       "description": "Expert RO water purifier repair and troubleshooting",
-      "price": "399",
+      "price": String(PUBLIC_SERVICE_VISIT_START_INR),
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock"
     },
@@ -56,7 +62,7 @@ const Services = () => {
       "@type": "Offer",
       "name": "New Water Softener Installation",
       "description": "New water softener installation and service for homes and apartments",
-      "price": "499",
+      "price": String(PUBLIC_SOFTENER_START_INR),
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock"
     },
@@ -254,7 +260,7 @@ const Services = () => {
                   <h3 className="text-2xl font-semibold mb-3 text-foreground">RO Installation</h3>
                   <div className="mb-4 min-h-[3.5rem]">
                     <p className="text-sky-600 dark:text-sky-400 font-bold text-lg">
-                      Installation: ₹499 | Service: ₹399
+                      {PUBLIC_PRICE_LINES.installAndService}
                     </p>
                   </div>
                   <ul className="space-y-2 text-muted-foreground flex-1">
@@ -273,7 +279,7 @@ const Services = () => {
                   <h3 className="text-2xl font-semibold mb-3 text-foreground">RO Repair & Maintenance</h3>
                   <div className="mb-4 min-h-[3.5rem]">
                     <p className="text-sky-600 dark:text-sky-400 font-bold text-lg">
-                      Service from ₹399
+                      {PUBLIC_PRICE_LINES.serviceFrom}
                     </p>
                   </div>
                   <ul className="space-y-2 text-muted-foreground flex-1">
@@ -293,7 +299,7 @@ const Services = () => {
                   <h3 className="text-2xl font-semibold mb-3 text-foreground">New Water Softener Installation</h3>
                   <div className="mb-4 min-h-[3.5rem]">
                     <p className="text-sky-600 dark:text-sky-400 font-bold text-lg">
-                      Starting from ₹499
+                      {PUBLIC_PRICE_LINES.softenerFrom}
                     </p>
                   </div>
                   <ul className="space-y-2 text-muted-foreground flex-1">

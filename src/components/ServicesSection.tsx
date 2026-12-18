@@ -24,6 +24,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  PUBLIC_INSTALL_START_INR,
+  PUBLIC_PRICE_LINES,
+  PUBLIC_SERVICE_VISIT_START_INR,
+  formatInr,
+} from "@/lib/publicServicePricing";
 
 type ServiceDetails = {
   includes: string[];
@@ -53,7 +59,7 @@ const services: ServiceItem[] = [
       "Plumbing & electrical setup",
       "Same-day slots available",
     ],
-    pricing: "Installation: ₹499 | Service: ₹399",
+    pricing: PUBLIC_PRICE_LINES.installAndService,
     details: {
       includes: [
         "Complete RO system installation & setup",
@@ -73,8 +79,8 @@ const services: ServiceItem[] = [
         "Professional installation guarantee",
       ],
       terms: [
-        "Installation (₹499) does not include extra plumbing materials, additional RO parts, or full assembly kits unless quoted.",
-        "Service charge (₹399) is the visit/service fee only; filters and parts are charged separately.",
+        `Installation (${formatInr(PUBLIC_INSTALL_START_INR)}) does not include extra plumbing materials, additional RO parts, or full assembly kits unless quoted.`,
+        `Service charge (${formatInr(PUBLIC_SERVICE_VISIT_START_INR)}) is the visit/service fee only; filters and parts are charged separately.`,
       ],
     },
   },
@@ -125,7 +131,7 @@ const services: ServiceItem[] = [
       "Resin & salt service",
       "Apartment / home setups",
     ],
-    pricing: "Starting from ₹499",
+    pricing: PUBLIC_PRICE_LINES.softenerFrom,
     href: "/water-softener",
     details: {
       includes: [
@@ -143,7 +149,7 @@ const services: ServiceItem[] = [
         "Coverage up to 250 km from Bengaluru",
       ],
       terms: [
-        "Starting from ₹499 is the visiting charge; resin and salt are extra unless quoted.",
+        `${PUBLIC_PRICE_LINES.softenerFrom} is the visiting charge; resin and salt are extra unless quoted.`,
       ],
     },
   },
@@ -158,7 +164,7 @@ const services: ServiceItem[] = [
       "Priority support",
       "Annual contract options",
     ],
-    pricing: "From ₹399 per visit · AMC packages on quote",
+    pricing: PUBLIC_PRICE_LINES.amcVisitFrom,
     details: {
       includes: [
         "Quarterly or bi-annual inspection & tune-up",
@@ -178,7 +184,7 @@ const services: ServiceItem[] = [
         "Flexible package options",
       ],
       terms: [
-        "Visit fee (from ₹399) covers labour and basic checks; filters, membranes, and parts are extra.",
+        `Visit fee (from ${formatInr(PUBLIC_SERVICE_VISIT_START_INR)}) covers labour and basic checks; filters, membranes, and parts are extra.`,
         "AMC pricing varies by brand, model, and visit frequency—final quote after inspection.",
       ],
     },
@@ -194,7 +200,7 @@ const services: ServiceItem[] = [
       "UV lamp replacement",
       "Leak check after install",
     ],
-    pricing: "Starting from ₹1,799",
+    pricing: PUBLIC_PRICE_LINES.filterFrom,
     details: {
       includes: [
         "Pre-filter (PP / sediment) replacement",
@@ -212,7 +218,7 @@ const services: ServiceItem[] = [
         "Professional installation",
       ],
       terms: [
-        "Price starting from ₹1,799 does not include RO membrane unless specified in your quote.",
+        `${PUBLIC_PRICE_LINES.filterFrom} does not include RO membrane unless specified in your quote.`,
       ],
     },
   },
@@ -227,7 +233,7 @@ const services: ServiceItem[] = [
       "Electrical faults",
       "Same-day response",
     ],
-    pricing: "Service visit: ₹399",
+    pricing: PUBLIC_PRICE_LINES.repairVisit,
     details: {
       includes: [
         "On-site diagnosis & troubleshooting",
@@ -245,7 +251,7 @@ const services: ServiceItem[] = [
         "Emergency support available",
       ],
       terms: [
-        "Service charge (₹399) is the visit/diagnosis fee; replaced parts are billed separately.",
+        `Service charge (${formatInr(PUBLIC_SERVICE_VISIT_START_INR)}) is the visit/diagnosis fee; replaced parts are billed separately.`,
       ],
     },
   },
