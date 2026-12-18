@@ -29,26 +29,38 @@ function loadEnvLocal() {
 }
 loadEnvLocal();
 
-// Import function handlers
+function tryRequire(relPath) {
+  try {
+    return require(relPath);
+  } catch (err) {
+    if (err && err.code === 'MODULE_NOT_FOUND') {
+      console.warn(`⚠️ Optional handler missing (skipped): ${relPath}`);
+      return null;
+    }
+    throw err;
+  }
+}
+
+// Import function handlers (optional ones soft-fail so booking/local still boots)
 const altchaVerify = require('./altcha-verify');
-const verifyTechnicianPassword = require('./verify-technician-password');
-const hashTechnicianPassword = require('./hash-technician-password');
-const distanceMatrix = require('./distance-matrix');
-const provisionTechnicianAuthOnLogin = require('./provision-technician-auth-on-login');
-const syncTechnicianAuthUser = require('./sync-technician-auth-user');
-const deleteTechnicianAndData = require('./delete-technician-and-data');
-const cloudinaryDelete = require('./cloudinary-delete');
-const cloudinarySignedUrl = require('./cloudinary-signed-url');
+const verifyTechnicianPassword = tryRequire('./verify-technician-password');
+const hashTechnicianPassword = tryRequire('./hash-technician-password');
+const distanceMatrix = tryRequire('./distance-matrix');
+const provisionTechnicianAuthOnLogin = tryRequire('./provision-technician-auth-on-login');
+const syncTechnicianAuthUser = tryRequire('./sync-technician-auth-user');
+const deleteTechnicianAndData = tryRequire('./delete-technician-and-data');
+const cloudinaryDelete = tryRequire('./cloudinary-delete');
+const cloudinarySignedUrl = tryRequire('./cloudinary-signed-url');
 const bookingCustomerLookup = require('./booking-customer-lookup');
 const bookingCustomerMutate = require('./booking-customer-mutate');
 const bookingJobCreate = require('./booking-job-create');
-const privacyRequest = require('./privacy-request');
+const privacyRequest = tryRequire('./privacy-request');
 const bookingIntent = require('./booking-intent');
-const bookingNotify = require('./booking-notify');
-const warrantyLookup = require('./warranty-lookup');
-const pdfAuthenticityOtpVerify = require('./pdf-authenticity-otp-verify');
-const pdfAuthenticityCheck = require('./pdf-authenticity-check');
-const jobReviewPublic = require('./job-review-public');
+const bookingNotify = tryRequire('./booking-notify');
+const warrantyLookup = tryRequire('./warranty-lookup');
+const pdfAuthenticityOtpVerify = tryRequire('./pdf-authenticity-otp-verify');
+const pdfAuthenticityCheck = tryRequire('./pdf-authenticity-check');
+const jobReviewPublic = tryRequire('./job-review-public');
 
 const PORT = 8888;
 
