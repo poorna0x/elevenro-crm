@@ -32,10 +32,10 @@ import {
 } from '@/lib/adsOfferCatalog';
 import { cn } from '@/lib/utils';
 
-/** Minimal black marketplace palette for /offer */
-const ACCENT = '#0A0A0A';
+/** Soft charcoal marketplace palette for /offer */
+const ACCENT = '#3F3F46';
 const ACCENT_SOFT = '#F4F4F5';
-const INK = '#0A0A0A';
+const INK = '#27272A';
 const MUTED = '#71717A';
 const LINE = '#E4E4E7';
 const SURFACE = '#FAFAFA';
@@ -70,8 +70,8 @@ function useOfferCtaStyles() {
         to { transform: translateY(0); opacity: 1; }
       }
       @keyframes offer-cta-pulse {
-        0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
-        50% { transform: scale(1.04); box-shadow: 0 10px 28px rgba(0,0,0,0.32), 0 0 0 6px rgba(10,10,10,0.12); }
+        0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(63,63,70,0.22); }
+        50% { transform: scale(1.04); box-shadow: 0 10px 28px rgba(63,63,70,0.3), 0 0 0 6px rgba(63,63,70,0.12); }
       }
       .offer-cart-enter { animation: offer-cart-up 0.35s cubic-bezier(0.22,1,0.36,1) both; }
       .offer-cta-pulse { animation: offer-cta-pulse 0.9s ease-in-out 2; }
@@ -219,6 +219,15 @@ export default function AdsOfferBook() {
     }
     prevCartLen.current = cart.length;
   }, [cart.length]);
+
+  // Keep cart / checkout thumbnails warm in memory on mobile
+  useEffect(() => {
+    cart.forEach((item) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = item.image;
+    });
+  }, [cart]);
 
   const legalDoc = legalId
     ? OFFER_LEGAL_DOCS.find((d) => d.id === legalId) || null
@@ -554,11 +563,15 @@ export default function AdsOfferBook() {
                   <ul className="space-y-3">
                     {cart.map((item) => (
                       <li key={item.id} className="flex items-start gap-3">
-                        <img
-                          src={item.image}
-                          alt=""
-                          className="h-12 w-12 rounded-xl object-cover"
-                        />
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
+                          <img
+                            src={item.image}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            loading="eager"
+                            decoding="async"
+                          />
+                        </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-bold leading-snug">{item.title}</p>
                           <p className="mt-1 text-sm" style={{ color: MUTED }}>
@@ -842,11 +855,16 @@ export default function AdsOfferBook() {
             </div>
             <div className="flex items-center gap-3 p-3.5">
               <div className="relative shrink-0">
-                <img
-                  src={cart[cart.length - 1].image}
-                  alt=""
-                  className="h-14 w-14 rounded-xl object-cover ring-1 ring-black/5"
-                />
+                <div className="h-14 w-14 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/5">
+                  <img
+                    src={cart[cart.length - 1].image}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                  />
+                </div>
                 {cart.length > 1 && (
                   <span
                     className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"

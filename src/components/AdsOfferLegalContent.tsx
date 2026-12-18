@@ -269,7 +269,7 @@ const DOCS: Record<OfferLegalId, { updated: string; sections: Section[] }> = {
 };
 
 const MUTED = '#71717A';
-const INK = '#0A0A0A';
+const INK = '#27272A';
 
 export default function AdsOfferLegalContent({ id }: { id: OfferLegalId }) {
   const doc = DOCS[id];

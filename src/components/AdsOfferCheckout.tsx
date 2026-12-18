@@ -35,8 +35,8 @@ import {
 } from '@/lib/adsOfferCatalog';
 import { cn } from '@/lib/utils';
 
-const ACCENT = '#0A0A0A';
-const INK = '#0A0A0A';
+const ACCENT = '#3F3F46';
+const INK = '#27272A';
 const MUTED = '#71717A';
 const LINE = '#E4E4E7';
 const OFFER_FONT =
@@ -111,6 +111,14 @@ export default function AdsOfferCheckout({
       if (res.outOfAreaMessage) setOutOfAreaMessage(res.outOfAreaMessage);
     });
   }, []);
+
+  useEffect(() => {
+    services.forEach((item) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = item.image;
+    });
+  }, [services]);
 
   useEffect(() => {
     if (!hasValidMapCoordinates(location.coordinates)) {
@@ -392,11 +400,16 @@ export default function AdsOfferCheckout({
         <div className="mb-5 space-y-3 rounded-2xl border bg-white p-3" style={{ borderColor: LINE }}>
           {services.map((item) => (
             <div key={item.id} className="flex gap-3">
-              <img
-                src={item.image}
-                alt=""
-                className="h-14 w-14 rounded-xl object-cover"
-              />
+              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
+                <img
+                  src={item.image}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold" style={{ color: INK }}>
                   {item.title}
