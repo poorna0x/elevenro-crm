@@ -14,6 +14,10 @@ import {
   X,
 } from 'lucide-react';
 import AdsOfferCheckout from '@/components/AdsOfferCheckout';
+import AdsOfferLegalContent, {
+  OFFER_LEGAL_DOCS,
+  type OfferLegalId,
+} from '@/components/AdsOfferLegalContent';
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
   ADS_OFFER_CATEGORIES,
@@ -37,16 +41,6 @@ const OFFER_FONT =
 
 const PHONE_DISPLAY = '9880693311';
 const PHONE_HREF = 'tel:+919880693311';
-
-const OFFER_LEGAL_DOCS = [
-  { id: 'privacy', title: 'Privacy Policy', path: '/privacy-policy' },
-  { id: 'terms', title: 'Terms of Service', path: '/terms-of-service' },
-  { id: 'refund', title: 'Refund Policy', path: '/refund-policy' },
-  { id: 'cookie', title: 'Cookie Policy', path: '/cookie-policy' },
-  { id: 'disclaimer', title: 'Disclaimer', path: '/disclaimer' },
-] as const;
-
-type OfferLegalId = (typeof OFFER_LEGAL_DOCS)[number]['id'];
 
 function useOfferFont() {
   useEffect(() => {
@@ -885,11 +879,11 @@ export default function AdsOfferBook() {
               {legalDoc.title}
             </p>
           </div>
-          <iframe
-            title={legalDoc.title}
-            src={legalDoc.path}
-            className="min-h-0 w-full flex-1 border-0 bg-white"
-          />
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+            <div className="mx-auto max-w-lg">
+              <AdsOfferLegalContent id={legalDoc.id} />
+            </div>
+          </div>
         </div>
       )}
     </div>
