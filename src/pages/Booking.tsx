@@ -49,9 +49,10 @@ import SecurityStatus from '@/components/SecurityStatus';
 import { useSecurity } from '@/contexts/SecurityContext';
 import BookingLocationPicker, {
   BookingCoverageNotice,
-  type BookingLocationPickerHandle,
   type BookingLocationValue,
 } from '@/components/BookingLocationPicker';
+import BookingServicePicker from '@/components/BookingServicePicker';
+import BookingTrustStrip from '@/components/BookingTrustStrip';
 import { googleMapsPinUrl, hasValidMapCoordinates, removePlusCode } from '@/lib/maps';
 import {
   DEFAULT_OUT_OF_AREA_MESSAGE,
@@ -69,6 +70,18 @@ import {
   isBookingCustomTimeAllowed,
 } from '@/lib/bookingCustomTime';
 import { resolveBookingVisibleAddress } from '@/lib/bookingVisibleAddress';
+import {
+  trackBookConversionOnce,
+  trackBookStart,
+  trackBookStep,
+} from '@/lib/googleAnalytics';
+import {
+  findBookServiceCard,
+  formatStartsFrom,
+  PUBLIC_SERVICE_VISIT_START_INR,
+  type BookServiceCard,
+  type BookServiceCardId,
+} from '@/lib/publicServicePricing';
 
 const WEBSITE_BOOKING_SITE_KEY: 'hydrogenro' | 'elevenro' =
   (import.meta.env.VITE_WEBSITE_BOOKING_SITE_KEY as 'hydrogenro' | 'elevenro') ?? 'elevenro';
@@ -113,16 +126,15 @@ function bookingIntentLocationPayload(input: {
     input.address || ''
   ).slice(0, 160);
   let maps = String(input.googleMapsLink || '').trim().slice(0, 500);
-  if (/[?&]q=0(,|%2C)0(?:&|$)/i.test(maps)) maps = '';
   const lat = Number(input.lat);
   const lng = Number(input.lng);
-  const coordsOk =
+  if (
+    !maps &&
     Number.isFinite(lat) &&
     Number.isFinite(lng) &&
     Math.abs(lat) <= 90 &&
-    Math.abs(lng) <= 180 &&
-    !(lat === 0 && lng === 0);
-  if (!maps && coordsOk) {
+    Math.abs(lng) <= 180
+  ) {
     maps = `https://www.google.com/maps?q=${lat},${lng}`;
   }
   return {
@@ -170,11 +182,12 @@ interface FormData {
 }
 
 const Booking: React.FC = () => {
+  const [bookingPhase, setBookingPhase] = useState<'pick' | 'form'>('pick');
+  const [selectedCardId, setSelectedCardId] = useState<BookServiceCardId | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [locationTipPopupOpen, setLocationTipPopupOpen] = useState(false);
   const hasShownLocationTipRef = useRef(false);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
-  const locationPickerRef = useRef<BookingLocationPickerHandle>(null);
   const [locationPickerStart, setLocationPickerStart] = useState<'search' | 'map'>('search');
   const [locationEditing, setLocationEditing] = useState(false);
   const [serviceHubs, setServiceHubs] = useState<BookingServiceHub[]>([]);
@@ -230,6 +243,13 @@ const Booking: React.FC = () => {
       void prewarmBookingOtp();
     }
   }, [currentStep, otpSent, otpVerified]);
+
+  useEffect(() => {
+    if (bookingPhase !== 'form') return;
+    trackBookStep(currentStep, formData.service || undefined);
+    // Intentionally only when step / phase changes — not on every service keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookingPhase, currentStep]);
 
   const resetOtpState = () => {
     setOtpSent(false);
@@ -647,6 +667,24 @@ const Booking: React.FC = () => {
   const totalSteps = steps.length;
   const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
 
+  const activePriceCard = findBookServiceCard(formData.serviceType, formData.service);
+  const stickyStartsFrom = activePriceCard?.startsFromInr ?? PUBLIC_SERVICE_VISIT_START_INR;
+  const stickyServiceLabel = activePriceCard?.title || formData.service || 'RO Service';
+
+  const handleServiceCardSelect = (card: BookServiceCard) => {
+    setSelectedCardId(card.id);
+    setFormData((prev) => ({
+      ...prev,
+      serviceType: card.serviceType,
+      service: card.service,
+      customService: '',
+    }));
+    setBookingPhase('form');
+    setCurrentStep(1);
+    setShowValidation(false);
+    trackBookStart(card.service);
+  };
+
   // Phone number validation and normalization
   const normalizePhoneNumber = (phone: string): string => {
     // Remove all non-digit characters
@@ -707,16 +745,11 @@ const Booking: React.FC = () => {
         lat: formData.coordinates.lat,
         lng: formData.coordinates.lng,
       });
-      const pinLat = Number(formData.coordinates.lat);
-      const pinLng = Number(formData.coordinates.lng);
-      const pinOk =
-        Number.isFinite(pinLat) &&
-        Number.isFinite(pinLng) &&
-        !(pinLat === 0 && pinLng === 0);
       const location = {
         location_label: locationOverride?.location_label || fromForm.location_label,
         location_maps_url: locationOverride?.location_maps_url || fromForm.location_maps_url,
-        ...(pinOk ? { location_lat: pinLat, location_lng: pinLng } : {}),
+        location_lat: formData.coordinates.lat,
+        location_lng: formData.coordinates.lng,
       };
       const payload = {
         full_name: name,
@@ -805,8 +838,6 @@ const Booking: React.FC = () => {
     formData.landmark,
     formData.address,
     formData.googleMapsLink,
-    formData.coordinates.lat,
-    formData.coordinates.lng,
     currentStep,
     showConfirmation,
     showSuccessLoader,
@@ -849,19 +880,27 @@ const Booking: React.FC = () => {
         + (value.replace(/\s+$/, '') !== value ? ' ' : '');
     }
 
-    setFormData(prev => ({ ...prev, [field]: processedValue }));
+    setFormData(prev => {
+      const next = { ...prev, [field]: processedValue };
+      if (field === 'serviceType') {
+        next.service = '';
+        next.customService = '';
+        setSelectedCardId(null);
+      }
+      if (field === 'service' && typeof processedValue === 'string') {
+        const match = findBookServiceCard(
+          field === 'service' ? prev.serviceType : next.serviceType,
+          processedValue
+        );
+        setSelectedCardId(match?.id ?? null);
+      }
+      return next;
+    });
     
     // Clear validation when user starts typing
     if (showValidation) {
       setShowValidation(false);
     }
-    
-    // Reset service when service type changes
-    if (field === 'serviceType') {
-      setFormData(prev => ({ ...prev, service: '', customService: '' }));
-    }
-    
-    // Handle address autocomplete
   };
 
 
@@ -969,6 +1008,11 @@ const Booking: React.FC = () => {
     setLocationEditing(false);
     setShowValidation(false);
     setLocationPickerOpen(false);
+    if (!coverage.ok) {
+      toast.error(formatOutOfServiceAreaMessage(coverage, outOfAreaMessage));
+      return;
+    }
+    setCurrentStep((step) => (step === 3 ? 4 : step));
     const loc = bookingIntentLocationPayload({
       houseFlat: value.houseFlat,
       landmark: value.landmark,
@@ -977,13 +1021,6 @@ const Booking: React.FC = () => {
       lat: value.coordinates.lat,
       lng: value.coordinates.lng,
     });
-    // Always send the pin to the live banner, even when we don't cover this area.
-    if (!coverage.ok) {
-      void flushWebsiteBookingIntent(currentStep, loc);
-      toast.error(formatOutOfServiceAreaMessage(coverage, outOfAreaMessage));
-      return;
-    }
-    setCurrentStep((step) => (step === 3 ? 4 : step));
     void flushWebsiteBookingIntent(4, loc);
     window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
   };
@@ -991,30 +1028,15 @@ const Booking: React.FC = () => {
   const handleLocationPinChange = (value: {
     coordinates: { lat: number; lng: number };
     googleMapsLink: string;
-    address?: string;
   }) => {
-    const coverage = matchPointToServiceHubs(
-      value.coordinates.lat,
-      value.coordinates.lng,
-      serviceHubs
+    setHubMatch(
+      matchPointToServiceHubs(value.coordinates.lat, value.coordinates.lng, serviceHubs)
     );
-    setHubMatch(coverage);
     setFormData((prev) => ({
       ...prev,
       coordinates: value.coordinates,
       googleMapsLink: value.googleMapsLink,
-      ...(value.address ? { address: value.address } : {}),
     }));
-    if (coverage.ok) return;
-    const loc = bookingIntentLocationPayload({
-      houseFlat: formData.addressDetails,
-      landmark: formData.landmark,
-      address: value.address || formData.address,
-      googleMapsLink: value.googleMapsLink,
-      lat: value.coordinates.lat,
-      lng: value.coordinates.lng,
-    });
-    void flushWebsiteBookingIntent(currentStep, loc);
   };
 
   useEffect(() => {
@@ -1058,11 +1080,6 @@ const Booking: React.FC = () => {
   }, [currentStep, isCaptchaVerified, backgroundVerificationFailed]);
 
   const nextStep = () => {
-    if (currentStep === 3 && locationPickerOpen) {
-      setShowValidation(true);
-      locationPickerRef.current?.trySave();
-      return;
-    }
     if (currentStep < totalSteps) {
       if (canProceed()) {
         setCurrentStep(currentStep + 1);
@@ -1076,7 +1093,6 @@ const Booking: React.FC = () => {
           case 1:
             if (!formData.fullName) { firstMissingField = 'fullName'; }
             else if (!formData.phone) { firstMissingField = 'phone'; }
-            else if (!formData.email) { firstMissingField = 'email'; }
             break;
           case 2:
             if (!formData.service) { firstMissingField = 'service'; }
@@ -1087,7 +1103,7 @@ const Booking: React.FC = () => {
               firstMissingField = 'booking-location-search';
               setLocationEditing(true);
             } else if (!formData.addressDetails.trim()) {
-              firstMissingField = 'booking-house-flat';
+              firstMissingField = 'booking-location-card';
               openLocationPicker('map');
             } else if (!hubMatch.ok) {
               firstMissingField = 'booking-hub-coverage';
@@ -1967,31 +1983,33 @@ const Booking: React.FC = () => {
           ? bookingSource
           : WEBSITE_BOOKING_SITE_KEY;
 
-      // Send confirmation email (non-blocking for faster response)
-      emailService
-        .sendBookingConfirmation(
-          {
-            customerName: formData.fullName,
-            email: formData.email,
-            jobNumber: (job as any)?.job_number || (job as any)?.jobNumber || 'N/A',
-            serviceType: formData.serviceType,
-            serviceSubType: formData.service === 'Other' ? formData.customService : formData.service,
-            brand: formData.brandName || 'Not specified',
-            model: formData.modelName || 'Not specified',
-            scheduledDate: formData.serviceDate
-              ? formData.serviceDate
-              : new Date().toISOString().split('T')[0],
-            scheduledTimeSlot: formData.preferredTime,
-            serviceAddress: displayAddress,
-            phone: formData.phone,
-            documentBrand: emailDocumentBrand,
-          },
-          altchaCtx,
-          formData.phone
-        )
-        .catch(error => {
-        console.error('Email sending failed:', error);
-      });
+      // Send confirmation email when provided (non-blocking)
+      if (formData.email.trim() && validateEmail(formData.email)) {
+        emailService
+          .sendBookingConfirmation(
+            {
+              customerName: formData.fullName,
+              email: formData.email,
+              jobNumber: (job as any)?.job_number || (job as any)?.jobNumber || 'N/A',
+              serviceType: formData.serviceType,
+              serviceSubType: formData.service === 'Other' ? formData.customService : formData.service,
+              brand: formData.brandName || 'Not specified',
+              model: formData.modelName || 'Not specified',
+              scheduledDate: formData.serviceDate
+                ? formData.serviceDate
+                : new Date().toISOString().split('T')[0],
+              scheduledTimeSlot: formData.preferredTime,
+              serviceAddress: displayAddress,
+              phone: formData.phone,
+              documentBrand: emailDocumentBrand,
+            },
+            altchaCtx,
+            formData.phone
+          )
+          .catch((error) => {
+            console.error('Email sending failed:', error);
+          });
+      }
 
       const customerAction = isExistingCustomer ? 'updated' : 'created';
       
@@ -2016,9 +2034,15 @@ const Booking: React.FC = () => {
       
       setShowSuccessLoader(false);
       setShowConfirmation(true);
+      trackBookConversionOnce({
+        service: formData.service === 'Other' ? formData.customService : formData.service,
+        serviceType: formData.serviceType,
+      });
       // Show toast notification immediately
       toast.success('Booking confirmed successfully!', {
-        description: 'You will receive a confirmation email shortly. Please check your spam folder if you don\'t see it.',
+        description: formData.email.trim()
+          ? 'You will receive a confirmation email shortly. Please check your spam folder if you don\'t see it.'
+          : 'Our team will contact you on your phone shortly.',
         duration: 6000,
       });
       
@@ -2101,32 +2125,6 @@ const Booking: React.FC = () => {
                 {formData.phone && validatePhoneNumber(formData.phone) && (
                   <p className="text-xs text-foreground mt-1">
                     ✓ Valid phone number
-                  </p>
-                )}
-              </div>
-              
-              <div>
-                <Label htmlFor="email">Email Address *</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange('email', e.target.value)}
-                  placeholder="your.email@example.com"
-                  className={`mt-1 ${
-                    showValidation && (!formData.email || !validateEmail(formData.email))
-                      ? 'border-2 border-red-500' 
-                      : ''
-                  }`}
-                />
-                {formData.email && !validateEmail(formData.email) && (
-                  <p className="text-xs text-red-500 mt-1">
-                    Please enter a valid email address
-                  </p>
-                )}
-                {formData.email && validateEmail(formData.email) && (
-                  <p className="text-xs text-foreground mt-1">
-                    ✓ Valid email address
                   </p>
                 )}
               </div>
@@ -2684,7 +2682,6 @@ const Booking: React.FC = () => {
                 ) : null}
 
                 <BookingLocationPicker
-                  ref={locationPickerRef}
                   open={locationPickerOpen}
                   onOpenChange={setLocationPickerOpen}
                   startOn={locationPickerStart}
@@ -2976,7 +2973,7 @@ const Booking: React.FC = () => {
                 <CardContent className="space-y-2 text-sm">
                   <div><strong>Name:</strong> {formData.fullName}</div>
                   <div><strong>Phone:</strong> {formData.phone}</div>
-                  <div><strong>Email:</strong> {formData.email}</div>
+                  {formData.email ? <div><strong>Email:</strong> {formData.email}</div> : null}
                   {formData.alternatePhone && <div><strong>Alternate:</strong> {formData.alternatePhone}</div>}
                 </CardContent>
               </Card>
@@ -3063,6 +3060,26 @@ const Booking: React.FC = () => {
                   )}
                 </CardContent>
               </Card>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email for confirmation (optional)</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                placeholder="your.email@example.com"
+                className={
+                  formData.email && !validateEmail(formData.email) ? 'border-2 border-red-500' : ''
+                }
+              />
+              {formData.email && !validateEmail(formData.email) && (
+                <p className="text-xs text-red-500">Please enter a valid email address</p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                We’ll text or call your phone either way. Email is only for the booking receipt.
+              </p>
             </div>
 
             <div
@@ -3226,12 +3243,13 @@ const Booking: React.FC = () => {
   const canProceed = () => {
     switch (currentStep) {
       case 1:
-        return formData.fullName && 
-               formData.phone && 
-               formData.email &&
-               validatePhoneNumber(formData.phone) &&
-               validateEmail(formData.email) &&
-               (formData.alternatePhone === '' || validatePhoneNumber(formData.alternatePhone));
+        return Boolean(
+          formData.fullName &&
+            formData.phone &&
+            validatePhoneNumber(formData.phone) &&
+            (formData.email === '' || validateEmail(formData.email)) &&
+            (formData.alternatePhone === '' || validatePhoneNumber(formData.alternatePhone))
+        );
       case 2: {
         const serviceValid = formData.service && (formData.service !== 'Other' || formData.customService);
         return serviceValid; // Brand name and model name are now optional
@@ -3300,14 +3318,22 @@ const Booking: React.FC = () => {
                 </p>
               </div>
 
-              {/* Email Confirmation Alert */}
-              <Alert className="mb-6 border-2 border-gray-200 dark:border-gray-700 bg-transparent relative overflow-hidden">
-                <div className="absolute inset-0 running-border pointer-events-none"></div>
-                <Mail className="h-4 w-4 text-primary relative z-10" />
-                <AlertDescription className="text-foreground relative z-10">
-                  You will receive a confirmation email shortly at <strong>{bookingDetails.email}</strong>. Please check your spam folder if you don't see it.
-                </AlertDescription>
-              </Alert>
+              {bookingDetails.email ? (
+                <Alert className="mb-6 border-2 border-border bg-transparent relative overflow-hidden">
+                  <div className="absolute inset-0 running-border pointer-events-none"></div>
+                  <Mail className="h-4 w-4 text-primary relative z-10" />
+                  <AlertDescription className="text-foreground relative z-10">
+                    You will receive a confirmation email shortly at <strong>{bookingDetails.email}</strong>. Please check your spam folder if you don&apos;t see it.
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <Alert className="mb-6 border-2 border-border bg-transparent">
+                  <Phone className="h-4 w-4 text-primary" />
+                  <AlertDescription className="text-foreground">
+                    We&apos;ll contact you on <strong>{bookingDetails.phone}</strong> to confirm your visit.
+                  </AlertDescription>
+                </Alert>
+              )}
 
               {/* Booking Details Card */}
               <Card className="mb-6">
@@ -3329,12 +3355,14 @@ const Booking: React.FC = () => {
                       <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Phone Number</Label>
                       <p className="text-foreground font-medium">{bookingDetails.phone}</p>
                     </div>
+                    {bookingDetails.email ? (
+                      <div>
+                        <Label className="text-sm font-medium text-muted-foreground">Email</Label>
+                        <p className="text-foreground font-medium">{bookingDetails.email}</p>
+                      </div>
+                    ) : null}
                     <div>
-                      <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Email</Label>
-                      <p className="text-foreground font-medium">{bookingDetails.email}</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Service Type</Label>
+                      <Label className="text-sm font-medium text-muted-foreground">Service Type</Label>
                       <p className="text-foreground font-medium">
                         {bookingDetails.serviceType === 'RO' ? 'RO Water Purifier' : 'Water Softener'}
                       </p>
@@ -3453,13 +3481,17 @@ const Booking: React.FC = () => {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 bg-black dark:bg-white rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-xs font-semibold text-white dark:text-black">1</span>
+                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-xs font-semibold text-primary-foreground">1</span>
                     </div>
                     <div>
-                      <p className="text-foreground font-medium">Confirmation Email</p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        You'll receive a confirmation email with all the details shortly. Please check your spam folder if you don't see it.
+                      <p className="text-foreground font-medium">
+                        {bookingDetails.email ? 'Confirmation Email' : 'Phone Confirmation'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {bookingDetails.email
+                          ? "You'll receive a confirmation email with all the details shortly. Please check your spam folder if you don't see it."
+                          : "We'll confirm your booking by phone shortly."}
                       </p>
                     </div>
                   </div>
@@ -3507,7 +3539,7 @@ const Booking: React.FC = () => {
                         className="flex items-center gap-2 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 transition-transform duration-300 hover:scale-105"
                       >
                         <Phone className="w-4 h-4" />
-                        Call: +91-8884944288
+                        Call: +91-9880693311
                       </Button>
                       <Button 
                         onClick={() => {
@@ -3550,41 +3582,79 @@ const Booking: React.FC = () => {
     );
   }
 
+  if (bookingPhase === 'pick') {
+    return (
+      <div className="min-h-screen flex flex-col bg-background text-foreground">
+        <Header />
+        <main className="flex-1 bg-gradient-to-b from-primary/[0.04] via-background to-background pt-6 md:pt-8 pb-10">
+          <div className="container mx-auto px-4">
+            <div className="max-w-2xl mx-auto space-y-6">
+              <BookingTrustStrip />
+              <BookingServicePicker
+                selectedId={selectedCardId}
+                onSelect={handleServiceCardSelect}
+              />
+              {!showConfirmation &&
+                !showSuccessLoader &&
+                !isSubmitting &&
+                !isCaptchaVerified &&
+                !backgroundVerificationFailed && (
+                  <AltchaWidget
+                    tokenPurpose="booking"
+                    onVerify={(verified, payload, loginToken) => {
+                      setIsCaptchaVerified(verified);
+                      if (payload) setAltchaPayload(payload);
+                      if (loginToken) setAltchaLoginToken(loginToken);
+                      if (verified) {
+                        setShowSecurityStep(false);
+                        setBackgroundVerificationFailed(false);
+                      }
+                    }}
+                    autoStart={true}
+                    hidden={true}
+                  />
+                )}
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Header />
       
-      <main className="flex-1 bg-background pt-6 md:pt-8">
+      <main className="flex-1 bg-gradient-to-b from-primary/[0.03] via-background to-background pt-6 md:pt-8 pb-28 md:pb-10">
         <div className="container mx-auto px-4 pb-6">
           <div className="max-w-2xl mx-auto">
-            {/* Header */}
-            <div className="text-center mb-8 scroll-mt-28" id="booking-page-top">
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                Book Your Service
-              </h1>
-              <p className="text-gray-600 dark:text-gray-300 mb-4">
-                Get professional RO installation, repair, and maintenance
+            <div className="text-center mb-6 scroll-mt-28" id="booking-page-top">
+              <p className="text-xs font-medium uppercase tracking-wide text-primary mb-2">
+                {formatStartsFrom(stickyStartsFrom)} · parts extra
               </p>
-              
-              {/* No Account Required Notice */}
-              <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-w-md mx-auto">
-                <div className="flex items-center justify-center gap-2 text-gray-900 dark:text-white">
-                  <Check className="w-5 h-5" />
-                  <span className="text-sm font-medium">
-                    No account required! Book directly and we'll contact you.
-                  </span>
-                </div>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground mb-2">
+                Book {stickyServiceLabel}
+              </h1>
+              <p className="text-sm text-muted-foreground mb-4">
+                No account needed — we&apos;ll confirm on your phone
+              </p>
+              <BookingTrustStrip className="mb-4" />
+              <button
+                type="button"
+                onClick={() => setBookingPhase('pick')}
+                className="text-sm text-primary hover:underline"
+              >
+                Change service
+              </button>
             </div>
 
-            {/* Progress Bar - Hidden on step 6 */}
             {currentStep !== 6 && (
-              <div className="mb-8">
+              <div className="mb-6">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  <span className="text-sm font-medium text-foreground">
                     Step {currentStep} of {totalSteps}
                   </span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                  <span className="text-sm text-muted-foreground">
                     {Math.round(progress)}% Complete
                   </span>
                 </div>
@@ -3592,9 +3662,8 @@ const Booking: React.FC = () => {
               </div>
             )}
 
-            {/* Step Indicators - Hidden on step 6 */}
             {currentStep !== 6 && (
-              <div className="flex justify-between mb-8">
+              <div className="flex justify-between mb-6">
                 {steps.map((step) => {
                   const Icon = step.icon;
                   const isActive = currentStep === step.id;
@@ -3604,17 +3673,15 @@ const Booking: React.FC = () => {
                     <div key={step.id} className="flex flex-col items-center">
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${
                         isActive ? 'bg-primary text-primary-foreground' :
-                        isCompleted ? 'bg-green-500 text-white' :
-                        'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                        isCompleted ? 'bg-primary/80 text-primary-foreground' :
+                        'bg-muted text-muted-foreground'
                       }`}>
-                        {/* Keep Lucide icons as primary, emojis as fallback */}
                         <Icon className="w-5 h-5" />
                       </div>
-                      {/* Show text only on desktop */}
                       <span className={`hidden md:block text-xs text-center ${
                         isActive ? 'text-primary font-medium' :
-                        isCompleted ? 'text-green-600 dark:text-green-400 font-medium' :
-                        'text-gray-500 dark:text-gray-400'
+                        isCompleted ? 'text-primary/80 font-medium' :
+                        'text-muted-foreground'
                       }`}>
                         {step.title}
                       </span>
@@ -3624,11 +3691,6 @@ const Booking: React.FC = () => {
               </div>
             )}
 
-
-            {/* Page-load ALTCHA warm-up: starts solving proof-of-work the moment the
-                booking page mounts (all steps), so altchaLoginToken is ready before the
-                user finishes typing. This lets the live-intent push fire from step 1 and
-                makes submit instant — without weakening the ALTCHA requirement. */}
             {!showConfirmation &&
               !showSuccessLoader &&
               !isSubmitting &&
@@ -3653,42 +3715,38 @@ const Booking: React.FC = () => {
               />
             )}
 
-            {/* Form Content */}
             <BehavioralTracker>
-              <Card className={`mb-6 ${currentStep === 3 ? 'overflow-hidden' : ''}`}>
+              <Card className={`mb-6 border-border/80 shadow-sm ${currentStep === 3 ? 'overflow-hidden' : ''}`}>
                 <CardContent
                   className={
                     currentStep === 3 && locationPickerOpen ? 'px-0 py-4 sm:py-6' : 'p-6'
                   }
                 >
-                  {/* Honeypot field - hidden from users */}
                   <HoneypotField />
-                  
-                  {/* Security runs silently in background - no UI display */}
-                  
                   {renderStepContent()}
                 </CardContent>
               </Card>
             </BehavioralTracker>
 
-            {/* Navigation Buttons */}
-            <div className="flex justify-between gap-3 pb-2">
+            <div className="hidden md:flex justify-between gap-3 pb-2">
               <Button
                 variant="outline"
-                onClick={prevStep}
-                disabled={currentStep === 1}
+                onClick={() => {
+                  if (currentStep === 1) setBookingPhase('pick');
+                  else prevStep();
+                }}
                 className="flex items-center shrink-0"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Previous
+                {currentStep === 1 ? 'Services' : 'Previous'}
               </Button>
 
-              {currentStep === 3 && locationPickerOpen ? null : currentStep < totalSteps ? (
+              {currentStep < totalSteps ? (
                 <Button
                   onClick={nextStep}
-                  className={`flex items-center hover:scale-105 transition-transform ${
+                  className={`flex items-center ${
                     showValidation && hasMissingFields() 
-                      ? 'border-2 border-black dark:border-white' 
+                      ? 'ring-2 ring-primary' 
                       : ''
                   }`}
                 >
@@ -3701,8 +3759,8 @@ const Booking: React.FC = () => {
                   onClick={handleSendOtp}
                   disabled={otpSending || !isCaptchaVerified}
                   aria-disabled={!acceptLegal || !isCaptchaVerified}
-                  className={`flex items-center bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 transition-transform duration-300 hover:scale-105 ${
-                    !acceptLegal || !isCaptchaVerified ? 'opacity-50 hover:scale-100 cursor-not-allowed' : ''
+                  className={`flex items-center ${
+                    !acceptLegal || !isCaptchaVerified ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                 >
                   {otpSending ? (
@@ -3719,8 +3777,8 @@ const Booking: React.FC = () => {
                   type="button"
                   onClick={handleVerifyOtp}
                   disabled={otpVerifying || otpCode.length < 6}
-                  className={`flex items-center bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 transition-transform duration-300 hover:scale-105 ${
-                    otpCode.length < 6 ? 'opacity-50 hover:scale-100 cursor-not-allowed' : ''
+                  className={`flex items-center ${
+                    otpCode.length < 6 ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                 >
                   {otpVerifying ? (
@@ -3745,9 +3803,9 @@ const Booking: React.FC = () => {
                     !isCaptchaVerified ||
                     (OTP_ENABLED && !otpVerified)
                   }
-                  className={`flex items-center bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 transition-transform duration-300 hover:scale-105 ${
+                  className={`flex items-center ${
                     !isCaptchaVerified || (OTP_ENABLED && !otpVerified)
-                      ? 'opacity-50 hover:scale-100 cursor-not-allowed'
+                      ? 'opacity-50 cursor-not-allowed'
                       : ''
                   }`}
                 >
@@ -3765,6 +3823,59 @@ const Booking: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Sticky mobile CTA */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">{stickyServiceLabel}</p>
+            <p className="text-xs text-muted-foreground">{formatStartsFrom(stickyStartsFrom)}</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={() => {
+              if (currentStep === 1) setBookingPhase('pick');
+              else prevStep();
+            }}
+          >
+            Back
+          </Button>
+        </div>
+        {currentStep < totalSteps ? (
+          <Button onClick={nextStep} className="w-full h-11">
+            Continue
+            <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        ) : OTP_ENABLED && !otpSent && !otpVerified ? (
+          <Button
+            type="button"
+            onClick={handleSendOtp}
+            disabled={otpSending || !isCaptchaVerified}
+            className="w-full h-11"
+          >
+            {otpSending ? 'Sending…' : 'Book Service'}
+          </Button>
+        ) : OTP_ENABLED && otpSent && !otpVerified ? (
+          <Button
+            type="button"
+            onClick={handleVerifyOtp}
+            disabled={otpVerifying || otpCode.length < 6}
+            className="w-full h-11"
+          >
+            {otpVerifying ? 'Verifying…' : 'Verify & Book'}
+          </Button>
+        ) : (
+          <Button
+            onClick={() => handleSubmit()}
+            disabled={isSubmitting || !isCaptchaVerified || (OTP_ENABLED && !otpVerified)}
+            className="w-full h-11"
+          >
+            {isSubmitting ? 'Booking…' : 'Book Service'}
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
