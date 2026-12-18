@@ -153,23 +153,21 @@ export default function AdsOfferBook() {
     [cart]
   );
 
-  const inCart = (id: string) => cart.some((item) => item.id === id);
-
-  const handleAdd = (service: AdsOfferService) => {
-    setCart((prev) => {
-      if (prev.some((item) => item.id === service.id)) return prev;
-      return [...prev, service];
-    });
-    trackBookStart(service.service);
-  };
+  const cartIds = useMemo(() => new Set(cart.map((item) => item.id)), [cart]);
+  const inCart = (id: string) => cartIds.has(id);
 
   const handleRemove = (serviceId: string) => {
     setCart((prev) => prev.filter((item) => item.id !== serviceId));
   };
 
   const handleToggle = (service: AdsOfferService) => {
-    if (inCart(service.id)) handleRemove(service.id);
-    else handleAdd(service);
+    setCart((prev) => {
+      if (prev.some((item) => item.id === service.id)) {
+        return prev.filter((item) => item.id !== service.id);
+      }
+      trackBookStart(service.service);
+      return [...prev, service];
+    });
   };
 
   /** Ensure service is in cart, then open checkout with the full cart. */
@@ -535,13 +533,9 @@ export default function AdsOfferBook() {
                     return (
                       <article
                         key={service.id}
-                        className={cn(
-                          'rounded-2xl border bg-white p-4 transition-all sm:p-5',
-                          added && 'shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
-                        )}
+                        className="rounded-2xl border-2 bg-white p-4 sm:p-5"
                         style={{
                           borderColor: added ? ACCENT : LINE,
-                          borderWidth: added ? 2 : 1,
                           backgroundColor: added ? '#FAFAFA' : 'white',
                         }}
                       >
@@ -579,11 +573,9 @@ export default function AdsOfferBook() {
                           </div>
                           <div className="relative shrink-0 pb-3">
                             <div
-                              className="overflow-hidden rounded-2xl"
+                              className="overflow-hidden rounded-2xl ring-2"
                               style={{
-                                boxShadow: added
-                                  ? `0 0 0 2px ${ACCENT}`
-                                  : `0 0 0 1px ${LINE}`,
+                                ['--tw-ring-color' as string]: added ? ACCENT : LINE,
                               }}
                             >
                               <ServicePhoto
@@ -595,10 +587,7 @@ export default function AdsOfferBook() {
                             <button
                               type="button"
                               onClick={() => handleToggle(service)}
-                              className={cn(
-                                'absolute -bottom-0.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-lg border px-3.5 py-1.5 text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition',
-                                'hover:scale-[1.02] active:scale-[0.98]'
-                              )}
+                              className="absolute -bottom-0.5 left-1/2 z-10 flex min-w-[4.75rem] -translate-x-1/2 items-center justify-center gap-1 rounded-lg border px-3.5 py-1.5 text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition-colors duration-150 ease-out active:opacity-80"
                               style={{
                                 borderColor: ACCENT,
                                 color: added ? 'white' : ACCENT,
@@ -610,7 +599,7 @@ export default function AdsOfferBook() {
                             >
                               {added ? (
                                 <>
-                                  <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                                  <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
                                   Remove
                                 </>
                               ) : (
