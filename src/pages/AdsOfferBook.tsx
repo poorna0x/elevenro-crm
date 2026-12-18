@@ -154,7 +154,7 @@ function ServicePhoto({
         className="h-full w-full object-cover"
         loading="eager"
         decoding="async"
-        fetchPriority="high"
+        fetchpriority="high"
       />
     </div>
   );
@@ -235,7 +235,7 @@ function OfferImageWarmCache() {
           height={112}
           loading="eager"
           decoding="async"
-          fetchPriority="high"
+          fetchpriority="high"
         />
       ))}
     </div>
@@ -282,7 +282,7 @@ function CartThumb({ src, alt = '' }: { src: string; alt?: string }) {
         )}
         loading="eager"
         decoding="async"
-        fetchPriority="high"
+        fetchpriority="high"
         onLoad={() => setReady(true)}
       />
     </div>
@@ -1263,7 +1263,7 @@ export default function AdsOfferBook() {
                 className="h-full w-full object-cover"
                 loading="eager"
                 decoding="sync"
-                fetchPriority="high"
+                fetchpriority="high"
               />
             </div>
             <div className="mb-4 flex items-start justify-between gap-3">

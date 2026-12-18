@@ -414,7 +414,7 @@ export default function AdsOfferCheckout({
                   className="h-full w-full object-cover"
                   loading="eager"
                   decoding="async"
-                  fetchPriority="high"
+                  fetchpriority="high"
                 />
               </div>
               <div className="min-w-0 flex-1">
