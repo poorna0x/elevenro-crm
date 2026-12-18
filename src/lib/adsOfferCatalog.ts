@@ -97,19 +97,51 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
 export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   {
     q: 'How do I book water purifier service near me in Bangalore?',
-    a: 'Choose a purifier check-up, wall-mounted installation or uninstallation. Review the offer price, add it to cart, then checkout with your Bengaluru address. Share brand, model and the issue so our technician can prepare.',
+    a: 'Choose a purifier check-up, wall-mounted installation or uninstallation. Add one or more services to your cart, then checkout with your Bengaluru address. Share brand, model and the issue so our technician can prepare.',
   },
   {
     q: 'What does a water purifier check-up cover?',
     a: 'A technician inspects low flow, accessible leaks, unusual noise, warning indicators or a unit that is not operating. Further repairs or replacement parts need an estimate and your approval.',
   },
   {
-    q: 'How much does water purifier service cost on this offer?',
-    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. Filters, membranes, extra plumbing or electrical work are quoted separately. Standard website prices remain ₹399 / ₹499 outside this offer page.',
+    q: 'How much does water purifier service cost?',
+    a: 'Check-up starts at ₹199. Wall-mounted installation is ₹399. Uninstallation is ₹199. Filters, membranes, extra plumbing or electrical work are quoted separately before any extra work begins.',
   },
   {
     q: 'Are replacement filters and membranes included?',
     a: 'No. Filters, membranes and other parts are not included in the listed visit or installation prices. Review the estimate before approving extra work.',
+  },
+  {
+    q: 'Which water purifier brands do you service?',
+    a: 'We service most common RO, UV and UF purifiers including Kent, Aquaguard, Livpure, Pureit, Zero B, Aquafresh and similar wall-mounted or under-sink units. Share your brand and model at booking so we can prepare.',
+  },
+  {
+    q: 'Do you offer same-day service in Bangalore?',
+    a: 'Same-day slots are often available depending on area and technician load. Pick your preferred date and morning or afternoon slot at checkout — we will confirm by phone.',
+  },
+  {
+    q: 'What should I keep ready before the technician arrives?',
+    a: 'Keep clear access to the purifier, a working power point nearby, and note any recent issues (low flow, leak, taste, TDS, error light). Knowing your brand and model helps the visit go faster.',
+  },
+  {
+    q: 'How long does a typical visit take?',
+    a: 'A check-up usually takes about 30–60 minutes. Installation or uninstallation time depends on access, plumbing and the unit. Extra repair or filter change time is explained before work starts.',
+  },
+  {
+    q: 'What if I need both check-up and installation?',
+    a: 'Add both services to the same cart and checkout once. We create a booking for each service at your address so the team can plan the visit clearly.',
+  },
+  {
+    q: 'How do I pay for the service?',
+    a: 'Pay after the visit as guided by our team — typically UPI or cash. Any parts or extra work are only charged after you approve the estimate.',
+  },
+  {
+    q: 'Can I reschedule or cancel my booking?',
+    a: 'Yes. Call 9880693311 and we will help you reschedule or cancel. Please give as much notice as you can so we can free the slot for another customer.',
+  },
+  {
+    q: 'Do you cover all areas in Bangalore?',
+    a: 'We cover most Bengaluru service areas through our hubs. Enter your pin location at checkout — if your address is outside our current coverage, we will tell you right away and you can call us for options.',
   },
 ];
 

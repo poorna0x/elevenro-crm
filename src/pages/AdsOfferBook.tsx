@@ -665,13 +665,73 @@ export default function AdsOfferBook() {
                   );
                 })}
               </div>
-              <p className="mt-4 text-center text-[11px] lg:text-xs" style={{ color: MUTED }}>
-                Offer pricing on this page. Standard website rates stay ₹399 / ₹499.
-              </p>
             </section>
           </section>
         </div>
       </main>
+
+      <footer
+        className="border-t bg-white pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0"
+        style={{ borderColor: LINE }}
+      >
+        <div className="mx-auto max-w-6xl px-4 py-10 lg:px-6 lg:py-12">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-sm space-y-3">
+              <BrandMark size="md" />
+              <p className="text-[13px] leading-relaxed" style={{ color: MUTED }}>
+                Water purifier service, repair, installation and uninstallation across Bangalore.
+              </p>
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center gap-2 text-[14px] font-bold"
+                style={{ color: INK }}
+              >
+                <Phone className="h-4 w-4" />
+                {PHONE_DISPLAY}
+              </a>
+            </div>
+
+            <nav
+              className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-[13px] font-semibold sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2"
+              aria-label="Footer"
+              style={{ color: MUTED }}
+            >
+              <Link to="/privacy-policy" className="hover:underline" style={{ color: INK }}>
+                Privacy Policy
+              </Link>
+              <Link to="/terms-of-service" className="hover:underline" style={{ color: INK }}>
+                Terms of Service
+              </Link>
+              <Link to="/refund-policy" className="hover:underline" style={{ color: INK }}>
+                Refund Policy
+              </Link>
+              <Link to="/cookie-policy" className="hover:underline" style={{ color: INK }}>
+                Cookie Policy
+              </Link>
+              <Link to="/disclaimer" className="hover:underline" style={{ color: INK }}>
+                Disclaimer
+              </Link>
+              <Link to="/warranty" className="hover:underline" style={{ color: INK }}>
+                Check Warranty
+              </Link>
+              <Link to="/" className="hover:underline" style={{ color: INK }}>
+                Home
+              </Link>
+              <a href={PHONE_HREF} className="hover:underline" style={{ color: INK }}>
+                Call us
+              </a>
+            </nav>
+          </div>
+
+          <div
+            className="mt-8 flex flex-col gap-2 border-t pt-6 text-[12px] sm:flex-row sm:items-center sm:justify-between"
+            style={{ borderColor: LINE, color: MUTED }}
+          >
+            <p>© {new Date().getFullYear()} ElevenRO. All rights reserved.</p>
+            <p>Serving Bangalore · Same-day slots when available</p>
+          </div>
+        </div>
+      </footer>
 
       {/* Mobile sticky CTA */}
       <div
