@@ -42,8 +42,9 @@ const INK = '#27272A';
 const MUTED = '#71717A';
 const LINE = '#E4E4E7';
 const SURFACE = '#FAFAFA';
-const PROMISE_GREEN = '#15803D';
-const PROMISE_GREEN_SOFT = '#DCFCE7';
+const PROMISE_GREEN = '#166534';
+const PROMISE_GREEN_SOFT = '#E8F5EC';
+const PROMISE_GREEN_MID = '#BBF7D0';
 const OFFER_FONT =
   '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -791,32 +792,46 @@ export default function AdsOfferBook() {
 
             {/* ElevenRO promise */}
             <section className="pt-2">
-              <h2 className="mb-4 text-[22px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
-                ElevenRO promise
-              </h2>
-              <div className="space-y-3">
-                <div
-                  className="overflow-hidden rounded-2xl border bg-white"
-                  style={{ borderColor: LINE }}
+              <div className="mb-5">
+                <p
+                  className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em]"
+                  style={{ color: MUTED }}
                 >
-                  <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-stretch">
-                    <div className="flex flex-col justify-center p-4 sm:p-5">
-                      <p className="text-[15px] font-extrabold leading-snug tracking-[-0.02em] sm:text-[17px]">
+                  Why book with us
+                </p>
+                <h2 className="text-[22px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
+                  ElevenRO promise
+                </h2>
+              </div>
+
+              <div className="space-y-3.5">
+                {/* Hero promise */}
+                <div
+                  className="overflow-hidden rounded-[1.35rem] border bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_8px_24px_rgba(24,24,27,0.04)]"
+                  style={{ borderColor: 'rgba(228,228,231,0.9)' }}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)]">
+                    <div className="flex flex-col justify-center px-5 py-5 sm:px-6 sm:py-6">
+                      <p className="text-[16px] font-extrabold leading-[1.25] tracking-[-0.025em] sm:text-[18px]">
                         On-time service by trained technicians
                       </p>
-                      <ul className="mt-3 space-y-2">
+                      <ul className="mt-4 space-y-2.5">
                         {[
                           'Hands-on field training',
                           'Trained across major brands',
                         ].map((line) => (
                           <li
                             key={line}
-                            className="flex items-start gap-2 text-[13px] font-medium sm:text-[14px]"
+                            className="flex items-center gap-2.5 text-[13.5px] font-medium sm:text-[14.5px]"
                             style={{ color: INK }}
                           >
                             <span
-                              className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
-                              style={{ backgroundColor: PROMISE_GREEN_SOFT, color: PROMISE_GREEN }}
+                              className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full"
+                              style={{
+                                backgroundColor: PROMISE_GREEN_SOFT,
+                                color: PROMISE_GREEN,
+                                boxShadow: `inset 0 0 0 1px ${PROMISE_GREEN_MID}`,
+                              }}
                             >
                               <Check className="h-3 w-3" strokeWidth={3} />
                             </span>
@@ -825,36 +840,48 @@ export default function AdsOfferBook() {
                         ))}
                       </ul>
                     </div>
-                    <div className="relative min-h-[8.5rem] bg-zinc-100 sm:min-h-[10rem]">
+                    <div className="relative mx-4 mb-4 aspect-[5/4] overflow-hidden rounded-2xl bg-zinc-100 sm:mx-0 sm:mb-0 sm:aspect-auto sm:min-h-[11.5rem] sm:rounded-none">
                       <img
                         src="/offer/promise-tech.jpg?v=1"
                         alt=""
-                        className="absolute inset-0 h-full w-full object-cover object-top"
+                        className="absolute inset-0 h-full w-full object-cover object-[center_18%]"
                         loading="eager"
                         decoding="async"
+                      />
+                      <div
+                        className="pointer-events-none absolute inset-y-0 left-0 hidden w-16 sm:block"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 100%)',
+                        }}
+                        aria-hidden
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                {/* Twin promises */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
                   <div
-                    className="flex flex-col overflow-hidden rounded-2xl border bg-white"
-                    style={{ borderColor: LINE }}
+                    className="flex flex-col overflow-hidden rounded-[1.25rem] border bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_8px_20px_rgba(24,24,27,0.035)]"
+                    style={{ borderColor: 'rgba(228,228,231,0.9)' }}
                   >
-                    <div className="flex-1 p-3.5 sm:p-4">
-                      <p className="text-[13px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[15px]">
+                    <div className="px-3.5 pb-1 pt-4 sm:px-4 sm:pt-5">
+                      <p className="text-[13.5px] font-extrabold leading-snug tracking-[-0.02em] sm:text-[15.5px]">
                         Genuine spares guarantee
                       </p>
-                      <p className="mt-1.5 text-[12px] leading-snug sm:text-[13px]" style={{ color: MUTED }}>
+                      <p
+                        className="mt-1.5 text-[12px] leading-snug sm:text-[13px]"
+                        style={{ color: MUTED }}
+                      >
                         Parts quoted clearly before fitting
                       </p>
                     </div>
-                    <div className="mx-3 mb-3 overflow-hidden rounded-xl bg-zinc-50">
+                    <div className="relative mx-3 mb-3 mt-3 overflow-hidden rounded-2xl bg-[#F4F4F5] sm:mx-3.5 sm:mb-3.5">
                       <img
                         src="/offer/promise-verified.jpg?v=1"
                         alt=""
-                        className="aspect-square w-full object-cover"
+                        className="aspect-[1/1.05] w-full object-cover object-center"
                         loading="eager"
                         decoding="async"
                       />
@@ -862,23 +889,58 @@ export default function AdsOfferBook() {
                   </div>
 
                   <div
-                    className="flex flex-col overflow-hidden rounded-2xl border bg-white"
-                    style={{ borderColor: LINE }}
+                    className="flex flex-col overflow-hidden rounded-[1.25rem] border bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04),0_8px_20px_rgba(24,24,27,0.035)]"
+                    style={{ borderColor: 'rgba(228,228,231,0.9)' }}
                   >
-                    <div className="flex-1 p-3.5 sm:p-4">
-                      <p className="text-[13px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[15px]">
+                    <div className="px-3.5 pb-1 pt-4 sm:px-4 sm:pt-5">
+                      <p className="text-[13.5px] font-extrabold leading-snug tracking-[-0.02em] sm:text-[15.5px]">
                         Same-day slots
                       </p>
-                      <p className="mt-1.5 text-[12px] leading-snug sm:text-[13px]" style={{ color: MUTED }}>
+                      <p
+                        className="mt-1.5 text-[12px] leading-snug sm:text-[13px]"
+                        style={{ color: MUTED }}
+                      >
                         Assigned & completed the same day when available
                       </p>
                     </div>
-                    <div className="mx-3 mb-3 flex aspect-square items-center justify-center rounded-xl bg-zinc-50">
+                    <div
+                      className="relative mx-3 mb-3 mt-3 flex aspect-[1/1.05] flex-col items-center justify-center overflow-hidden rounded-2xl sm:mx-3.5 sm:mb-3.5"
+                      style={{
+                        background:
+                          'linear-gradient(160deg, #F0FDF4 0%, #ECFDF5 42%, #F4F4F5 100%)',
+                      }}
+                    >
                       <span
-                        className="inline-flex h-14 w-14 items-center justify-center rounded-2xl"
-                        style={{ backgroundColor: PROMISE_GREEN_SOFT, color: PROMISE_GREEN }}
+                        className="absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-60"
+                        style={{ backgroundColor: PROMISE_GREEN_MID }}
+                        aria-hidden
+                      />
+                      <span
+                        className="absolute -bottom-8 -left-4 h-20 w-20 rounded-full opacity-40"
+                        style={{ backgroundColor: PROMISE_GREEN_SOFT }}
+                        aria-hidden
+                      />
+                      <span
+                        className="relative inline-flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-[1.35rem] shadow-[0_10px_28px_rgba(22,101,52,0.18)] sm:h-[4.75rem] sm:w-[4.75rem]"
+                        style={{
+                          backgroundColor: 'white',
+                          color: PROMISE_GREEN,
+                          boxShadow:
+                            '0 10px 28px rgba(22,101,52,0.16), inset 0 0 0 1px rgba(22,101,52,0.08)',
+                        }}
                       >
-                        <Zap className="h-7 w-7" strokeWidth={2.25} fill="currentColor" />
+                        <Zap className="h-8 w-8 sm:h-9 sm:w-9" strokeWidth={2.1} fill="currentColor" />
+                      </span>
+                      <span
+                        className="relative mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] sm:text-[11px]"
+                        style={{
+                          backgroundColor: 'rgba(255,255,255,0.88)',
+                          color: PROMISE_GREEN,
+                          boxShadow: 'inset 0 0 0 1px rgba(22,101,52,0.12)',
+                        }}
+                      >
+                        <Clock3 className="h-3 w-3" strokeWidth={2.5} />
+                        Fast assign
                       </span>
                     </div>
                   </div>
