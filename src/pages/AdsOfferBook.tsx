@@ -282,7 +282,12 @@ export default function AdsOfferBook() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-32 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
+      <main
+        className={cn(
+          'mx-auto max-w-6xl px-4 pt-4 lg:px-6 lg:pb-16 lg:pt-8',
+          cart.length > 0 ? 'pb-32' : 'pb-10'
+        )}
+      >
         {/* Mobile hero — minimal */}
         <section
           className="mb-5 rounded-3xl border bg-white p-4 lg:hidden"
@@ -676,7 +681,12 @@ export default function AdsOfferBook() {
       </main>
 
       <footer
-        className="border-t bg-white pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0"
+        className={cn(
+          'border-t bg-white lg:pb-0',
+          cart.length > 0
+            ? 'pb-[calc(5.75rem+env(safe-area-inset-bottom))]'
+            : 'pb-8'
+        )}
         style={{ borderColor: LINE }}
       >
         <div className="mx-auto max-w-6xl px-4 py-10 lg:px-6 lg:py-12">
@@ -720,15 +730,15 @@ export default function AdsOfferBook() {
         </div>
       </footer>
 
-      {/* Mobile sticky CTA */}
-      <div
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
-        style={{
-          borderColor: LINE,
-          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
-        }}
-      >
-        {cart.length > 0 && !checkoutOpen ? (
+      {/* Mobile sticky checkout — only when cart has items */}
+      {cart.length > 0 && !checkoutOpen && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
+          style={{
+            borderColor: LINE,
+            paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+          }}
+        >
           <div className="mx-auto flex max-w-3xl items-center gap-3">
             <div className="relative shrink-0">
               <img
@@ -767,31 +777,8 @@ export default function AdsOfferBook() {
               Checkout
             </button>
           </div>
-        ) : !checkoutOpen ? (
-          <div className="mx-auto flex max-w-3xl items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold" style={{ color: MUTED }}>
-                Water purifier service
-              </p>
-              <p className="text-[15px] font-extrabold tracking-[-0.02em]">
-                From {formatAdsInr(199)} · Bangalore
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById('offer-services')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              className="rounded-xl px-5 py-3 text-[13px] font-extrabold text-white shadow-sm"
-              style={{ backgroundColor: ACCENT }}
-            >
-              View services
-            </button>
-          </div>
-        ) : null}
-      </div>
+        </div>
+      )}
 
       {detailsService && (
         <div className="fixed inset-0 z-50">
