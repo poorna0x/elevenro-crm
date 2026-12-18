@@ -20,11 +20,13 @@ import AdsOfferLegalContent, {
 } from '@/components/AdsOfferLegalContent';
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
-  ADS_OFFER_BRANDS,
+  ADS_OFFER_BRANDS_SERVICED,
+  ADS_OFFER_BRANDS_UNSUPPORTED,
   ADS_OFFER_CATEGORIES,
   ADS_OFFER_FAQS,
   ADS_OFFER_SERVICES,
   formatAdsInr,
+  type AdsOfferBrand,
   type AdsOfferCategoryId,
   type AdsOfferService,
 } from '@/lib/adsOfferCatalog';
@@ -157,7 +159,8 @@ function usePreloadOfferImages() {
     const urls = [
       ...ADS_OFFER_SERVICES.map((s) => s.image),
       ...ADS_OFFER_CATEGORIES.map((c) => c.image),
-      ...ADS_OFFER_BRANDS.map((b) => b.image),
+      ...ADS_OFFER_BRANDS_SERVICED.map((b) => b.image),
+      ...ADS_OFFER_BRANDS_UNSUPPORTED.map((b) => b.image),
     ];
     urls.forEach((url) => {
       const img = new Image();
@@ -165,6 +168,32 @@ function usePreloadOfferImages() {
       img.src = url;
     });
   }, []);
+}
+
+function BrandLogoGrid({ brands }: { brands: AdsOfferBrand[] }) {
+  return (
+    <div
+      className="grid grid-cols-3 gap-2.5 rounded-2xl border bg-white p-3 sm:grid-cols-4 sm:gap-3 sm:p-4 lg:grid-cols-5"
+      style={{ borderColor: LINE }}
+    >
+      {brands.map((brand) => (
+        <div
+          key={brand.id}
+          className="flex aspect-[5/3] items-center justify-center overflow-hidden rounded-xl border bg-zinc-50/80 px-2.5 py-2 sm:aspect-[4/3]"
+          style={{ borderColor: LINE }}
+          title={brand.name}
+        >
+          <img
+            src={brand.image}
+            alt={`${brand.name} logo`}
+            className="max-h-full max-w-full object-contain"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function AdsOfferBook() {
@@ -675,31 +704,29 @@ export default function AdsOfferBook() {
               </div>
             ))}
 
-            <section className="pt-1">
-              <h2 className="mb-4 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
-                Brands we service
-              </h2>
-              <div
-                className="grid grid-cols-3 gap-2.5 rounded-2xl border bg-white p-3 sm:grid-cols-4 sm:gap-3 sm:p-4 lg:grid-cols-6"
-                style={{ borderColor: LINE }}
-              >
-                {ADS_OFFER_BRANDS.map((brand) => (
-                  <div
-                    key={brand.id}
-                    className="flex aspect-[5/3] items-center justify-center overflow-hidden rounded-xl border bg-zinc-50/80 px-2.5 py-2 sm:aspect-[4/3]"
-                    style={{ borderColor: LINE }}
-                    title={brand.name}
-                  >
-                    <img
-                      src={brand.image}
-                      alt={brand.name}
-                      className="max-h-full max-w-full object-contain"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                ))}
+            <section className="space-y-8 pt-1">
+              <div>
+                <h2 className="mb-4 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
+                  Brands we service
+                </h2>
+                <BrandLogoGrid brands={ADS_OFFER_BRANDS_SERVICED} />
               </div>
+              <div>
+                <h2 className="mb-1 text-[18px] font-extrabold tracking-[-0.02em] lg:text-[22px]">
+                  Brands we don’t service
+                </h2>
+                <p className="mb-4 text-[13px] leading-relaxed sm:text-sm" style={{ color: MUTED }}>
+                  We currently don’t take jobs for these brands — please don’t book them on this page.
+                </p>
+                <BrandLogoGrid brands={ADS_OFFER_BRANDS_UNSUPPORTED} />
+              </div>
+              <p className="text-[11px] leading-relaxed sm:text-xs" style={{ color: MUTED }}>
+                Brand names and logos are trademarks or registered trademarks of their respective owners.
+                ElevenRO is an independent service provider and is not affiliated with, endorsed by, or a
+                partner of Kent, Aquaguard, Eureka Forbes, Livpure, Pureit, AO Smith, Havells, Blue Star,
+                Zero B, LG, Samsung, Xiaomi, Cuckoo, Tata Swach, or any other brand shown. Logos are used
+                only to identify products we may or may not service.
+              </p>
             </section>
 
             <section className="pt-1">
