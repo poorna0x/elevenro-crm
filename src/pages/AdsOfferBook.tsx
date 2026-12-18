@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BadgeCheck,
+  Check,
   ChevronDown,
   Clock3,
   Droplets,
@@ -529,21 +530,43 @@ export default function AdsOfferBook() {
                   {sec.sectionTitle}
                 </h2>
 
-                {/* Service cards — one Add action; details as text link */}
-                <div
-                  className="divide-y overflow-hidden rounded-2xl border bg-white"
-                  style={{ borderColor: LINE }}
-                >
+                {/* Service cards — Add / Remove with clear selected state */}
+                <div className="space-y-3">
                   {sec.items.map((service) => {
                     const added = inCart(service.id);
                     return (
-                      <article key={service.id} className="p-4 sm:p-5">
+                      <article
+                        key={service.id}
+                        className={cn(
+                          'rounded-2xl border bg-white p-4 transition-all sm:p-5',
+                          added && 'shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+                        )}
+                        style={{
+                          borderColor: added ? ACCENT : LINE,
+                          borderWidth: added ? 2 : 1,
+                          backgroundColor: added ? '#FAFAFA' : 'white',
+                        }}
+                      >
                         <div className="flex items-start gap-3 sm:gap-5">
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[17px] sm:tracking-[-0.02em]">
-                              {service.title}
-                            </h3>
-                            <p className="mt-1.5 text-[13px] font-semibold sm:mt-2 sm:text-[14px]" style={{ color: MUTED }}>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[17px] sm:tracking-[-0.02em]">
+                                {service.title}
+                              </h3>
+                              {added && (
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                                  style={{ backgroundColor: ACCENT, color: 'white' }}
+                                >
+                                  <Check className="h-3 w-3" strokeWidth={3} />
+                                  In cart
+                                </span>
+                              )}
+                            </div>
+                            <p
+                              className="mt-1.5 text-[13px] font-semibold sm:mt-2 sm:text-[14px]"
+                              style={{ color: MUTED }}
+                            >
                               {service.priceLabel}{' '}
                               <span
                                 className="text-[17px] font-extrabold sm:text-[20px]"
@@ -568,23 +591,44 @@ export default function AdsOfferBook() {
                             </button>
                           </div>
                           <div className="relative shrink-0 pb-3">
-                            <ServicePhoto
-                              src={service.image}
-                              title={service.title}
-                              className="h-[6.75rem] w-[6.75rem] sm:h-[9rem] sm:w-[9rem]"
-                            />
+                            <div
+                              className="overflow-hidden rounded-2xl"
+                              style={{
+                                boxShadow: added
+                                  ? `0 0 0 2px ${ACCENT}`
+                                  : `0 0 0 1px ${LINE}`,
+                              }}
+                            >
+                              <ServicePhoto
+                                src={service.image}
+                                title={service.title}
+                                className="h-[6.75rem] w-[6.75rem] rounded-none sm:h-[9rem] sm:w-[9rem]"
+                              />
+                            </div>
                             <button
                               type="button"
                               onClick={() => handleToggle(service)}
-                              className="absolute -bottom-0.5 left-1/2 z-10 -translate-x-1/2 rounded-lg border bg-white px-4 py-1.5 text-[13px] font-bold shadow-[0_2px_6px_rgba(0,0,0,0.08)]"
+                              className={cn(
+                                'absolute -bottom-0.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-lg border px-3.5 py-1.5 text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition',
+                                'hover:scale-[1.02] active:scale-[0.98]'
+                              )}
                               style={{
-                                borderColor: added ? ACCENT : LINE,
-                                color: ACCENT,
-                                backgroundColor: added ? ACCENT_SOFT : 'white',
+                                borderColor: ACCENT,
+                                color: added ? 'white' : ACCENT,
+                                backgroundColor: added ? ACCENT : 'white',
                               }}
-                              aria-label={added ? `Remove ${service.title}` : `Add ${service.title}`}
+                              aria-label={
+                                added ? `Remove ${service.title}` : `Add ${service.title}`
+                              }
                             >
-                              {added ? 'Added' : 'Add'}
+                              {added ? (
+                                <>
+                                  <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                                  Remove
+                                </>
+                              ) : (
+                                'Add'
+                              )}
                             </button>
                           </div>
                         </div>
