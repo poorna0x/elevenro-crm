@@ -115,6 +115,30 @@ export const ADS_OFFER_BRANDS_UNSUPPORTED: AdsOfferBrand[] = [
 /** @deprecated use ADS_OFFER_BRANDS_SERVICED */
 export const ADS_OFFER_BRANDS = ADS_OFFER_BRANDS_SERVICED;
 
+export const ADS_OFFER_PROCESS: {
+  title: string;
+  body: string;
+  image?: string;
+}[] = [
+  {
+    title: 'Pre-service checks',
+    body: 'The technician performs a detailed diagnosis to identify what needs repair or replacement.',
+  },
+  {
+    title: 'Upfront estimate & approval',
+    body: 'The technician shares a clear price. Work begins only after you approve the quote.',
+  },
+  {
+    title: 'Expert repair & replacement',
+    body: 'Technician completes the work. Required parts are quoted at standard rates before fitting.',
+    image: '/offer/process-repair.jpg?v=1',
+  },
+  {
+    title: 'Post-repair quality check',
+    body: 'After service, the technician checks the unit so flow, seals and basic performance look right.',
+  },
+];
+
 export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   {
     q: 'How do I book water purifier service near me in Bangalore?',

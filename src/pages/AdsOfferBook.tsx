@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BadgeCheck,
+  Check,
   ChevronDown,
   ChevronRight,
   Clock3,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Star,
+  Zap,
   X,
 } from 'lucide-react';
 import AdsOfferCheckout from '@/components/AdsOfferCheckout';
@@ -24,6 +26,7 @@ import {
   ADS_OFFER_BRANDS_UNSUPPORTED,
   ADS_OFFER_CATEGORIES,
   ADS_OFFER_FAQS,
+  ADS_OFFER_PROCESS,
   ADS_OFFER_SERVICES,
   formatAdsInr,
   type AdsOfferBrand,
@@ -39,6 +42,8 @@ const INK = '#27272A';
 const MUTED = '#71717A';
 const LINE = '#E4E4E7';
 const SURFACE = '#FAFAFA';
+const PROMISE_GREEN = '#15803D';
+const PROMISE_GREEN_SOFT = '#DCFCE7';
 const OFFER_FONT =
   '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -161,6 +166,9 @@ function usePreloadOfferImages() {
       ...ADS_OFFER_CATEGORIES.map((c) => c.image),
       ...ADS_OFFER_BRANDS_SERVICED.map((b) => b.image),
       ...ADS_OFFER_BRANDS_UNSUPPORTED.map((b) => b.image),
+      '/offer/process-repair.jpg?v=1',
+      '/offer/promise-tech.jpg?v=1',
+      '/offer/promise-verified.jpg?v=1',
     ];
     urls.forEach((url) => {
       const img = new Image();
@@ -729,7 +737,156 @@ export default function AdsOfferBook() {
               </div>
             ))}
 
-            <section className="space-y-8 pt-1">
+            {/* Our Process */}
+            <section className="pt-2">
+              <h2 className="mb-6 text-[22px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
+                Our process
+              </h2>
+              <ol className="relative space-y-0">
+                {ADS_OFFER_PROCESS.map((step, idx) => {
+                  const n = idx + 1;
+                  const last = idx === ADS_OFFER_PROCESS.length - 1;
+                  return (
+                    <li key={step.title} className="relative flex gap-4 pb-8 last:pb-0">
+                      {!last && (
+                        <span
+                          className="absolute left-[15px] top-9 bottom-0 w-px"
+                          style={{ backgroundColor: LINE }}
+                          aria-hidden
+                        />
+                      )}
+                      <span
+                        className="relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold"
+                        style={{ backgroundColor: '#ECEEF2', color: INK }}
+                      >
+                        {n}
+                      </span>
+                      <div className="min-w-0 flex-1 pt-0.5">
+                        <h3 className="text-[15px] font-extrabold tracking-[-0.015em] sm:text-[16px]">
+                          {step.title}
+                        </h3>
+                        <p
+                          className="mt-1.5 text-[13.5px] leading-relaxed sm:text-[14px]"
+                          style={{ color: MUTED }}
+                        >
+                          {step.body}
+                        </p>
+                        {step.image && (
+                          <div className="mt-4 overflow-hidden rounded-2xl bg-zinc-100">
+                            <img
+                              src={step.image}
+                              alt=""
+                              className="aspect-[16/10] w-full object-cover"
+                              loading="eager"
+                              decoding="async"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+
+            {/* ElevenRO promise */}
+            <section className="pt-2">
+              <h2 className="mb-4 text-[22px] font-extrabold tracking-[-0.03em] lg:text-[26px]">
+                ElevenRO promise
+              </h2>
+              <div className="space-y-3">
+                <div
+                  className="overflow-hidden rounded-2xl border bg-white"
+                  style={{ borderColor: LINE }}
+                >
+                  <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-stretch">
+                    <div className="flex flex-col justify-center p-4 sm:p-5">
+                      <p className="text-[15px] font-extrabold leading-snug tracking-[-0.02em] sm:text-[17px]">
+                        On-time service by trained technicians
+                      </p>
+                      <ul className="mt-3 space-y-2">
+                        {[
+                          'Hands-on field training',
+                          'Trained across major brands',
+                        ].map((line) => (
+                          <li
+                            key={line}
+                            className="flex items-start gap-2 text-[13px] font-medium sm:text-[14px]"
+                            style={{ color: INK }}
+                          >
+                            <span
+                              className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+                              style={{ backgroundColor: PROMISE_GREEN_SOFT, color: PROMISE_GREEN }}
+                            >
+                              <Check className="h-3 w-3" strokeWidth={3} />
+                            </span>
+                            {line}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="relative min-h-[8.5rem] bg-zinc-100 sm:min-h-[10rem]">
+                      <img
+                        src="/offer/promise-tech.jpg?v=1"
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover object-top"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div
+                    className="flex flex-col overflow-hidden rounded-2xl border bg-white"
+                    style={{ borderColor: LINE }}
+                  >
+                    <div className="flex-1 p-3.5 sm:p-4">
+                      <p className="text-[13px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[15px]">
+                        Genuine spares guarantee
+                      </p>
+                      <p className="mt-1.5 text-[12px] leading-snug sm:text-[13px]" style={{ color: MUTED }}>
+                        Parts quoted clearly before fitting
+                      </p>
+                    </div>
+                    <div className="mx-3 mb-3 overflow-hidden rounded-xl bg-zinc-50">
+                      <img
+                        src="/offer/promise-verified.jpg?v=1"
+                        alt=""
+                        className="aspect-square w-full object-cover"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex flex-col overflow-hidden rounded-2xl border bg-white"
+                    style={{ borderColor: LINE }}
+                  >
+                    <div className="flex-1 p-3.5 sm:p-4">
+                      <p className="text-[13px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[15px]">
+                        Same-day slots
+                      </p>
+                      <p className="mt-1.5 text-[12px] leading-snug sm:text-[13px]" style={{ color: MUTED }}>
+                        Assigned & completed the same day when available
+                      </p>
+                    </div>
+                    <div className="mx-3 mb-3 flex aspect-square items-center justify-center rounded-xl bg-zinc-50">
+                      <span
+                        className="inline-flex h-14 w-14 items-center justify-center rounded-2xl"
+                        style={{ backgroundColor: PROMISE_GREEN_SOFT, color: PROMISE_GREEN }}
+                      >
+                        <Zap className="h-7 w-7" strokeWidth={2.25} fill="currentColor" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-8 pt-2">
               <div>
                 <p
                   className="mb-3 text-[15px] font-semibold tracking-[-0.01em] sm:text-[16px]"
