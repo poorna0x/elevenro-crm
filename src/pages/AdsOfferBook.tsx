@@ -507,13 +507,6 @@ export default function AdsOfferBook() {
               Pick your service
             </h2>
 
-            {/* Mobile trust row under categories */}
-            <div className="flex gap-2 overflow-x-auto pb-0.5 lg:hidden">
-              <TrustPill icon={Clock3} label="Same-day" />
-              <TrustPill icon={ShieldCheck} label="Parts quoted first" />
-              <TrustPill icon={BadgeCheck} label="Trained techs" />
-            </div>
-
             {visibleSections.map((sec) => (
               <div
                 key={String(sec.id)}
