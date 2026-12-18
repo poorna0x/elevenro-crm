@@ -98,18 +98,18 @@ export type AdsOfferBrand = { id: string; name: string; image: string };
 
 /** Brands ElevenRO services — logo tiles above FAQs (matches soft brand strip). */
 export const ADS_OFFER_BRANDS_SERVICED: AdsOfferBrand[] = [
-  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.jpg?v=3' },
-  { id: 'kent', name: 'Kent', image: '/offer/brands/kent.jpg?v=3' },
-  { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.jpg?v=3' },
-  { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.jpg?v=3' },
-  { id: 'havells', name: 'Havells', image: '/offer/brands/havells.jpg?v=3' },
+  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.png?v=4' },
+  { id: 'kent', name: 'Kent', image: '/offer/brands/kent.svg?v=4' },
+  { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.png?v=4' },
+  { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.png?v=4' },
+  { id: 'havells', name: 'Havells', image: '/offer/brands/havells.svg?v=4' },
 ];
 
 /** Brands we do not service — shown for clarity only. */
 export const ADS_OFFER_BRANDS_UNSUPPORTED: AdsOfferBrand[] = [
-  { id: 'xiaomi', name: 'Xiaomi', image: '/offer/brands/xiaomi.jpg?v=3' },
-  { id: 'cuckoo', name: 'Cuckoo', image: '/offer/brands/cuckoo.jpg?v=3' },
-  { id: 'tata-swach', name: 'Tata Swach', image: '/offer/brands/tata-swach.jpg?v=3' },
+  { id: 'xiaomi', name: 'Xiaomi', image: '/offer/brands/xiaomi.svg?v=4' },
+  { id: 'cuckoo', name: 'Cuckoo', image: '/offer/brands/cuckoo.svg?v=4' },
+  { id: 'tata-swach', name: 'Tata Swach', image: '/offer/brands/tata-swach.png?v=4' },
 ];
 
 /** @deprecated use ADS_OFFER_BRANDS_SERVICED */
