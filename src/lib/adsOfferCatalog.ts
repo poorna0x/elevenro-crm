@@ -98,7 +98,7 @@ export type AdsOfferBrand = { id: string; name: string; image: string };
 
 /** Brands ElevenRO services — logo tiles above FAQs (matches soft brand strip). */
 export const ADS_OFFER_BRANDS_SERVICED: AdsOfferBrand[] = [
-  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.png?v=4' },
+  { id: 'aquaguard', name: 'Aquaguard', image: '/offer/brands/aquaguard.svg?v=5' },
   { id: 'kent', name: 'Kent', image: '/offer/brands/kent.svg?v=4' },
   { id: 'pureit', name: 'Pureit', image: '/offer/brands/pureit.png?v=4' },
   { id: 'livpure', name: 'Livpure', image: '/offer/brands/livpure.png?v=4' },
@@ -110,6 +110,7 @@ export const ADS_OFFER_BRANDS_UNSUPPORTED: AdsOfferBrand[] = [
   { id: 'xiaomi', name: 'Xiaomi', image: '/offer/brands/xiaomi.svg?v=4' },
   { id: 'cuckoo', name: 'Cuckoo', image: '/offer/brands/cuckoo.svg?v=4' },
   { id: 'tata-swach', name: 'Tata Swach', image: '/offer/brands/tata-swach.png?v=4' },
+  { id: 'drink-prime', name: 'DrinkPrime', image: '/offer/brands/drink-prime.svg?v=5' },
 ];
 
 /** @deprecated use ADS_OFFER_BRANDS_SERVICED */
@@ -158,7 +159,7 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Which water purifier brands do you service?',
-    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo or Tata Swach units. Share your brand and model at booking so we can prepare.',
+    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo, Tata Swach or DrinkPrime units. Share your brand and model at booking so we can prepare.',
   },
   {
     q: 'Do you offer same-day service in Bangalore?',

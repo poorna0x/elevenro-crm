@@ -972,8 +972,8 @@ export default function AdsOfferBook() {
                 Brand names and logos are trademarks or registered trademarks of their respective owners.
                 ElevenRO is an independent service provider and is not affiliated with, endorsed by, or a
                 partner of Aquaguard, Eureka Forbes, Kent, Pureit, Livpure, Havells, Xiaomi, Cuckoo, Tata
-                Swach, or any other brand shown. Logos are used only to identify products we may or may
-                not service. © respective trademark holders.
+                Swach, DrinkPrime, or any other brand shown. Logos are used only to identify products we
+                may or may not service. © respective trademark holders.
               </p>
             </section>
 
