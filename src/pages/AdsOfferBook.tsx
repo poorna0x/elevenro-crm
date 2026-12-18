@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BadgeCheck,
-  Check,
   ChevronDown,
   Clock3,
   Droplets,
@@ -549,20 +548,9 @@ export default function AdsOfferBook() {
                       >
                         <div className="flex items-start gap-3 sm:gap-5">
                           <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[17px] sm:tracking-[-0.02em]">
-                                {service.title}
-                              </h3>
-                              {added && (
-                                <span
-                                  className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold"
-                                  style={{ backgroundColor: ACCENT, color: 'white' }}
-                                >
-                                  <Check className="h-3 w-3" strokeWidth={3} />
-                                  In cart
-                                </span>
-                              )}
-                            </div>
+                            <h3 className="text-[15px] font-extrabold leading-snug tracking-[-0.015em] sm:text-[17px] sm:tracking-[-0.02em]">
+                              {service.title}
+                            </h3>
                             <p
                               className="mt-1.5 text-[13px] font-semibold sm:mt-2 sm:text-[14px]"
                               style={{ color: MUTED }}
