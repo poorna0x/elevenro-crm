@@ -1,4 +1,5 @@
 import { shouldIndexPath } from '@/lib/publicSiteSeo';
+import { PUBLIC_SERVICE_VISIT_START_INR } from '@/lib/publicServicePricing';
 
 declare global {
   interface Window {
@@ -9,6 +10,8 @@ declare global {
 
 let initializedId: string | null = null;
 let resolvedMeasurementId: string | null = null;
+let adsConfigReady = false;
+let bookConversionSent = false;
 const scriptPromises = new Map<string, Promise<void>>();
 
 function parseMeasurementId(value: unknown): string | null {
@@ -28,13 +31,28 @@ export function getGaMeasurementId(): string | null {
   return resolvedMeasurementId ?? getMeasurementIdCandidates()[0] ?? null;
 }
 
+/** Google Ads account ID, e.g. AW-123456789. */
+export function getGoogleAdsId(): string | null {
+  const id = parseMeasurementId(import.meta.env.VITE_GOOGLE_ADS_ID);
+  if (!id) return null;
+  return /^AW-\d+$/i.test(id) ? id : null;
+}
+
+/** Conversion label from Ads → Goals (send_to = AW-xxx/label). */
+export function getGoogleAdsBookConversionLabel(): string | null {
+  const label = parseMeasurementId(import.meta.env.VITE_GOOGLE_ADS_BOOK_CONVERSION_LABEL);
+  return label || null;
+}
+
 export function shouldTrackGaPath(pathname: string): boolean {
   return shouldIndexPath(pathname);
 }
 
 /** Public marketing pages only — never load gtag on internal portal routes. */
 export function shouldEnableGoogleAnalytics(pathname: string): boolean {
-  return getMeasurementIdCandidates().length > 0 && shouldTrackGaPath(pathname);
+  const hasGa = getMeasurementIdCandidates().length > 0;
+  const hasAds = Boolean(getGoogleAdsId());
+  return (hasGa || hasAds) && shouldTrackGaPath(pathname);
 }
 
 async function isMeasurementIdValid(id: string): Promise<boolean> {
@@ -110,27 +128,49 @@ function ensureGtagStub(): void {
   };
 }
 
-/** Load gtag.js once and configure the property for SPA page_view events. */
+function gtagReady(): boolean {
+  return typeof window.gtag === 'function' && (Boolean(initializedId) || adsConfigReady);
+}
+
+/** Load gtag.js once; configure GA4 and/or Google Ads when present. */
 export async function initGoogleAnalytics(): Promise<boolean> {
   const measurementId = await resolveValidMeasurementId();
-  if (!measurementId) return false;
+  const adsId = getGoogleAdsId();
+  if (!measurementId && !adsId) return false;
 
-  resolvedMeasurementId = measurementId;
+  const scriptId = measurementId || adsId!;
   ensureGtagStub();
 
-  if (initializedId === measurementId && typeof window.gtag === 'function') {
+  if (
+    measurementId &&
+    initializedId === measurementId &&
+    (!adsId || adsConfigReady) &&
+    typeof window.gtag === 'function'
+  ) {
+    resolvedMeasurementId = measurementId;
     return true;
   }
 
   try {
-    await loadGtagScript(measurementId);
+    await loadGtagScript(scriptId);
     ensureGtagStub();
     window.gtag?.('js', new Date());
-    window.gtag?.('config', measurementId, {
-      send_page_view: false,
-      ...(import.meta.env.DEV ? { debug_mode: true } : {}),
-    });
-    initializedId = measurementId;
+
+    if (measurementId) {
+      resolvedMeasurementId = measurementId;
+      window.gtag?.('config', measurementId, {
+        send_page_view: false,
+        ...(import.meta.env.DEV ? { debug_mode: true } : {}),
+      });
+      initializedId = measurementId;
+    }
+
+    if (adsId) {
+      window.gtag?.('config', adsId);
+      adsConfigReady = true;
+      if (!initializedId) initializedId = adsId;
+    }
+
     return true;
   } catch {
     return false;
@@ -151,4 +191,57 @@ export function trackGaPageView(pathname: string, search = ''): void {
     page_location: window.location.href,
     page_title: document.title,
   });
+}
+
+export function trackBookStart(service?: string): void {
+  if (!gtagReady()) return;
+  window.gtag?.('event', 'book_start', {
+    ...(service ? { service_name: service } : {}),
+  });
+}
+
+export function trackBookStep(step: number, service?: string): void {
+  if (!gtagReady()) return;
+  window.gtag?.('event', 'book_step', {
+    step,
+    ...(service ? { service_name: service } : {}),
+  });
+}
+
+/** GA4 recommended event — mark as key event + import into Google Ads. */
+export function trackGenerateLead(params?: {
+  service?: string;
+  serviceType?: string;
+}): void {
+  if (!gtagReady()) return;
+  window.gtag?.('event', 'generate_lead', {
+    currency: 'INR',
+    value: PUBLIC_SERVICE_VISIT_START_INR,
+    ...(params?.service ? { service_name: params.service } : {}),
+    ...(params?.serviceType ? { service_type: params.serviceType } : {}),
+  });
+}
+
+/** Google Ads website conversion (requires AW- ID + conversion label env). */
+export function trackGoogleAdsBookConversion(): void {
+  const adsId = getGoogleAdsId();
+  const label = getGoogleAdsBookConversionLabel();
+  if (!adsId || !label || !gtagReady()) return;
+
+  window.gtag?.('event', 'conversion', {
+    send_to: `${adsId}/${label}`,
+    currency: 'INR',
+    value: PUBLIC_SERVICE_VISIT_START_INR,
+  });
+}
+
+/** Fire lead + Ads conversion once per successful website booking. */
+export function trackBookConversionOnce(params?: {
+  service?: string;
+  serviceType?: string;
+}): void {
+  if (bookConversionSent) return;
+  bookConversionSent = true;
+  trackGenerateLead(params);
+  trackGoogleAdsBookConversion();
 }
