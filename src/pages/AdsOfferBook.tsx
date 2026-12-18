@@ -33,6 +33,11 @@ import {
   type AdsOfferCategoryId,
   type AdsOfferService,
 } from '@/lib/adsOfferCatalog';
+import {
+  cartPhotoSrc,
+  preloadOfferThumbs,
+  rememberOfferPhoto,
+} from '@/lib/adsOfferImages';
 import { cn } from '@/lib/utils';
 
 /** Soft charcoal marketplace palette for /offer */
@@ -155,6 +160,7 @@ function ServicePhoto({
         loading="eager"
         decoding="async"
         fetchpriority="high"
+        onLoad={(e) => rememberOfferPhoto(src, e.currentTarget)}
       />
     </div>
   );
@@ -193,8 +199,9 @@ function warmOfferImage(url: string): Promise<void> {
 
 function usePreloadOfferImages() {
   useEffect(() => {
-    // Service photos first — sticky cart needs these the moment Add is tapped.
-    const priority = ADS_OFFER_SERVICES.map((s) => s.image);
+    // Tiny thumbs first — sticky cart / checkout must paint the moment Add is tapped.
+    const thumbs = ADS_OFFER_SERVICES.map((s) => s.thumb);
+    const cards = ADS_OFFER_SERVICES.map((s) => s.image);
     const rest = [
       ...ADS_OFFER_CATEGORIES.map((c) => c.image),
       ...ADS_OFFER_BRANDS_SERVICED.map((b) => b.image),
@@ -204,13 +211,17 @@ function usePreloadOfferImages() {
       '/offer/promise-verified.jpg?v=1',
     ];
 
-    priority.forEach((url) => {
+    preloadOfferThumbs(thumbs);
+    thumbs.forEach((url) => {
       const link = document.createElement('link');
       link.rel = 'preload';
       link.as = 'image';
       link.href = url;
       link.fetchPriority = 'high';
       document.head.appendChild(link);
+    });
+
+    cards.forEach((url) => {
       void warmOfferImage(url);
     });
 
@@ -229,12 +240,12 @@ function OfferImageWarmCache() {
       {ADS_OFFER_SERVICES.map((s) => (
         <img
           key={s.id}
-          src={s.image}
+          src={s.thumb}
           alt=""
-          width={112}
-          height={112}
+          width={168}
+          height={168}
           loading="eager"
-          decoding="async"
+          decoding="sync"
           fetchpriority="high"
         />
       ))}
@@ -242,48 +253,27 @@ function OfferImageWarmCache() {
   );
 }
 
-function CartThumb({ src, alt = '' }: { src: string; alt?: string }) {
-  const cachedReady = () => {
-    const cached = offerImageWarm.get(src);
-    return Boolean(cached?.complete && cached.naturalWidth > 0);
-  };
-  const [ready, setReady] = useState(cachedReady);
-
-  useEffect(() => {
-    if (cachedReady()) {
-      setReady(true);
-      return;
-    }
-    let cancelled = false;
-    setReady(false);
-    void warmOfferImage(src).then(() => {
-      if (!cancelled) setReady(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [src]);
-
+function CartThumb({
+  src,
+  thumb,
+  alt = '',
+}: {
+  src: string;
+  thumb: string;
+  alt?: string;
+}) {
+  const displaySrc = cartPhotoSrc(src, thumb);
   return (
-    <div
-      className="h-14 w-14 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/5"
-      style={{
-        backgroundImage: `url("${src}")`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
+    <div className="h-14 w-14 overflow-hidden rounded-xl bg-zinc-100 ring-1 ring-black/5">
       <img
-        src={src}
+        src={displaySrc}
         alt={alt}
-        className={cn(
-          'h-full w-full object-cover transition-opacity duration-100',
-          ready ? 'opacity-100' : 'opacity-0'
-        )}
+        className="h-full w-full object-cover"
         loading="eager"
-        decoding="async"
+        decoding="sync"
         fetchpriority="high"
-        onLoad={() => setReady(true)}
+        width={56}
+        height={56}
       />
     </div>
   );
@@ -354,6 +344,7 @@ export default function AdsOfferBook() {
   // Keep cart / checkout thumbnails warm (and decoded) whenever cart changes
   useEffect(() => {
     cart.forEach((item) => {
+      preloadOfferThumbs([item.thumb]);
       void warmOfferImage(item.image);
     });
   }, [cart]);
@@ -389,7 +380,12 @@ export default function AdsOfferBook() {
   const handleToggle = (service: AdsOfferService) => {
     const removing = cartIds.has(service.id);
     if (!removing) {
-      // Decode before sticky bar mounts so the thumb isn't blank on first paint.
+      // Card photo is already on screen — snapshot it so the sticky thumb is instant.
+      const card = document.querySelector<HTMLImageElement>(
+        `img[src="${service.image}"]`
+      );
+      if (card) rememberOfferPhoto(service.image, card);
+      preloadOfferThumbs([service.thumb]);
       void warmOfferImage(service.image);
       trackBookStart(service.service);
     }
@@ -701,11 +697,11 @@ export default function AdsOfferBook() {
                       <li key={item.id} className="flex items-start gap-3">
                         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
                           <img
-                            src={item.image}
+                            src={cartPhotoSrc(item.image, item.thumb)}
                             alt=""
                             className="h-full w-full object-cover"
                             loading="eager"
-                            decoding="async"
+                            decoding="sync"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1204,7 +1200,10 @@ export default function AdsOfferBook() {
             </div>
             <div className="flex items-center gap-3 p-3.5">
               <div className="relative shrink-0">
-                <CartThumb src={cart[cart.length - 1].image} />
+                <CartThumb
+                  src={cart[cart.length - 1].image}
+                  thumb={cart[cart.length - 1].thumb}
+                />
                 {cart.length > 1 && (
                   <span
                     className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-extrabold text-white"
@@ -1264,6 +1263,7 @@ export default function AdsOfferBook() {
                 loading="eager"
                 decoding="sync"
                 fetchpriority="high"
+                onLoad={(e) => rememberOfferPhoto(detailsService.image, e.currentTarget)}
               />
             </div>
             <div className="mb-4 flex items-start justify-between gap-3">

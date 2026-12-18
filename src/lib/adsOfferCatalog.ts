@@ -13,6 +13,8 @@ export type AdsOfferService = {
   summary: string;
   details: string[];
   image: string;
+  /** Tiny cart/checkout preview — keeps the sticky bar photo instant. */
+  thumb: string;
   /** Prefills / creates the booking */
   serviceType: 'RO' | 'SOFTENER';
   service: string;
@@ -55,6 +57,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Parts and further repairs quoted before work',
     ],
     image: '/offer/checkup.jpg?v=5',
+    thumb: '/offer/checkup-thumb.jpg?v=1',
     serviceType: 'RO',
     service: 'Inspection',
   },
@@ -72,6 +75,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Extra plumbing or wiring quoted separately',
     ],
     image: '/offer/install.jpg?v=5',
+    thumb: '/offer/install-thumb.jpg?v=1',
     serviceType: 'RO',
     service: 'Installation',
   },
@@ -89,6 +93,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
       'Reinstallation at another address is a separate booking',
     ],
     image: '/offer/uninstall.jpg?v=5',
+    thumb: '/offer/uninstall-thumb.jpg?v=1',
     serviceType: 'RO',
     service: 'Un-Installation',
   },
