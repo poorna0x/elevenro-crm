@@ -15,10 +15,19 @@ const { maybeSendOnlineBookingConfirmationWhatsApp } = require('./booking-confir
 const { isOtpEnforced, verifyFirebasePhoneToken, warmFirebaseAdmin } = require('./otp-guard');
 const { isProduction } = require('./cors-helper');
 const { assertBookingRowInServiceHub } = require('./booking-service-hub-helper');
+const { getTurnstileSecret } = require('./turnstile-secret');
+
+const TURNSTILE_HOSTNAMES = new Set([
+  'localhost',
+  '127.0.0.1',
+  'elevenro.com',
+  'www.elevenro.com',
+  'elevenro.netlify.app',
+]);
 
 async function verifyTurnstileToken(token, remoteIp) {
-  const secret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
-  if (!secret) return true;
+  const secret = await getTurnstileSecret();
+  if (!secret) return false;
   const response = String(token || '').trim();
   if (!response || response.length > 4096) return false;
   try {
@@ -32,7 +41,12 @@ async function verifyTurnstileToken(token, remoteIp) {
       body,
     });
     const data = await res.json().catch(() => null);
-    return Boolean(data && data.success === true);
+    if (!data || data.success !== true) return false;
+    const host = String(data.hostname || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\.$/, '');
+    return TURNSTILE_HOSTNAMES.has(host);
   } catch (err) {
     console.warn('[booking-job-create] turnstile verify failed', err && err.message);
     return false;
@@ -216,7 +230,7 @@ exports.handler = async (event) => {
     if (source !== 'elevenro') {
       return jsonResponse(403, corsHeaders, { error: 'Phone verification required' });
     }
-    const turnstileSecret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+    const turnstileSecret = await getTurnstileSecret();
     const turnstileToken = String(body.turnstileToken || '').trim();
     if (!turnstileToken) {
       return jsonResponse(403, corsHeaders, { error: 'Complete the security check and try again.' });

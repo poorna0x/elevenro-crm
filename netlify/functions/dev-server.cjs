@@ -120,6 +120,9 @@ const server = http.createServer((req, res) => {
   } else if (req.url.startsWith('/.netlify/functions/booking-intent')) {
     delete require.cache[require.resolve('./booking-intent')];
     handler = require('./booking-intent');
+  } else if (req.url.startsWith('/.netlify/functions/booking-abandonment')) {
+    delete require.cache[require.resolve('./booking-abandonment')];
+    handler = require('./booking-abandonment');
   } else if (req.url.startsWith('/.netlify/functions/booking-notify-background')) {
     handler = tryRequire('./booking-notify-background');
   } else if (req.url.startsWith('/.netlify/functions/booking-notify')) {
