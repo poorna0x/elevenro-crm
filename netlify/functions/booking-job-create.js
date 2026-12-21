@@ -48,11 +48,14 @@ async function verifyTurnstileToken(token, remoteIp) {
 // background function isn't available / secret mismatch), so the owner is always
 // notified without ever meaningfully delaying the customer.
 async function triggerOwnerNotification(event, client, row, phoneNorm, job) {
-  const base =
-    process.env.URL ||
-    process.env.DEPLOY_PRIME_URL ||
-    process.env.DEPLOY_URL ||
-    (event.headers && event.headers.host ? `https://${event.headers.host}` : '');
+  const host = event.headers && (event.headers.host || event.headers.Host);
+  const localHost = host && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(String(host));
+  const base = localHost
+    ? `http://${host}`
+    : process.env.URL ||
+      process.env.DEPLOY_PRIME_URL ||
+      process.env.DEPLOY_URL ||
+      (host ? `https://${host}` : '');
 
   if (!base || typeof fetch !== 'function') {
     // No way to reach the background function — send inline as a fallback.
@@ -313,101 +316,114 @@ exports.handler = async (event) => {
     consumeLoginToken(altcha.tokenCheck.consumeKey, altcha.tokenCheck.exp);
   }
 
-  // Customer WhatsApp confirmation — soft-fail, independent of owner email /
-  // background notify (so a 202 background path can never skip WA).
-  try {
-    let customerName = '';
-    const customerId =
-      (data && (data.customer_id || data.customerId)) || row.customer_id || null;
-    if (customerId) {
-      try {
-        const { data: cust } = await client.admin
-          .from('customers')
-          .select('full_name')
-          .eq('id', customerId)
-          .maybeSingle();
-        customerName = (cust && cust.full_name) || '';
-      } catch {
-        /* best-effort */
+  const persistConsent = async () => {
+    try {
+      const { recordCustomerConsent, recordSecurityAudit, PRIVACY_NOTICE_VERSION } = require('./privacy-consent-helper');
+      const customerId =
+        (data && (data.customer_id || data.customerId)) || row.customer_id || null;
+      const brandRaw =
+        body.brand ||
+        (row.booking_source === 'elevenro' || row.booking_source === 'hydrogenro'
+          ? row.booking_source
+          : null) ||
+        process.env.VITE_WEBSITE_BOOKING_SITE_KEY ||
+        'elevenro';
+      const brand = brandRaw;
+      const headers = event.headers || {};
+      const ip = getClientIdentifier(event);
+      const ua = headers['user-agent'] || headers['User-Agent'] || '';
+      if (body.acceptLegal === true || body.accept_legal === true) {
+        await recordCustomerConsent(client.admin, {
+          customerId,
+          phone: phoneNorm,
+          brand,
+          purpose: 'service_booking',
+          channel: 'website',
+          noticeVersion: body.noticeVersion || PRIVACY_NOTICE_VERSION,
+          policyUrl: body.policyUrl || null,
+          acceptLegal: true,
+          source: 'booking-job-create',
+          ip,
+          userAgent: ua,
+          evidence: { job_number: row.job_number || null },
+        });
+        await recordCustomerConsent(client.admin, {
+          customerId,
+          phone: phoneNorm,
+          brand,
+          purpose: 'service_comms',
+          channel: 'website',
+          noticeVersion: body.noticeVersion || PRIVACY_NOTICE_VERSION,
+          acceptLegal: true,
+          source: 'booking-job-create',
+          ip,
+          userAgent: ua,
+          evidence: { job_number: row.job_number || null },
+        });
       }
-    }
-    const requirements = Array.isArray(row.requirements) ? row.requirements[0] : null;
-    await maybeSendOnlineBookingConfirmationWhatsApp(client.admin, {
-      phone: phoneNorm,
-      customerName,
-      customerId,
-      jobNumber: (data && (data.job_number || data.jobNumber)) || row.job_number,
-      scheduledDate: row.scheduled_date,
-      scheduledTimeSlot: row.scheduled_time_slot,
-      customTime: requirements ? requirements.custom_time : null,
-      bookingSource: row.booking_source,
-      bookingDomain: row.booking_domain,
-    });
-  } catch (err) {
-    console.error('[booking-job-create] customer WA confirm failed:', err && err.message);
-  }
-
-  // Booking succeeded — notify the owner out-of-band so the slow SMTP send never
-  // delays the customer's confirmation. Fully fault-tolerant.
-  await triggerOwnerNotification(event, client, row, phoneNorm, data);
-
-  // DPDP: persist booking consent evidence (soft-fail).
-  try {
-    const { recordCustomerConsent, recordSecurityAudit, PRIVACY_NOTICE_VERSION } = require('./privacy-consent-helper');
-    const customerId =
-      (data && (data.customer_id || data.customerId)) || row.customer_id || null;
-    const brandRaw =
-      body.brand ||
-      (row.booking_source === 'elevenro' || row.booking_source === 'hydrogenro'
-        ? row.booking_source
-        : null) ||
-      process.env.VITE_WEBSITE_BOOKING_SITE_KEY ||
-      'elevenro';
-    const brand = brandRaw;
-    const headers = event.headers || {};
-    const ip = getClientIdentifier(event);
-    const ua = headers['user-agent'] || headers['User-Agent'] || '';
-    if (body.acceptLegal === true || body.accept_legal === true) {
-      await recordCustomerConsent(client.admin, {
-        customerId,
-        phone: phoneNorm,
-        brand,
-        purpose: 'service_booking',
-        channel: 'website',
-        noticeVersion: body.noticeVersion || PRIVACY_NOTICE_VERSION,
-        policyUrl: body.policyUrl || null,
-        acceptLegal: true,
-        source: 'booking-job-create',
+      await recordSecurityAudit(client.admin, {
+        eventType: 'booking',
+        action: 'job_create',
+        result: 'ok',
+        targetType: 'job',
+        targetId: String((data && (data.id || data.job_number)) || row.job_number || ''),
         ip,
         userAgent: ua,
-        evidence: { job_number: row.job_number || null },
+        meta: { phone_tail: phoneNorm.slice(-4), brand: String(brand).slice(0, 40) },
       });
-      await recordCustomerConsent(client.admin, {
-        customerId,
-        phone: phoneNorm,
-        brand,
-        purpose: 'service_comms',
-        channel: 'website',
-        noticeVersion: body.noticeVersion || PRIVACY_NOTICE_VERSION,
-        acceptLegal: true,
-        source: 'booking-job-create',
-        ip,
-        userAgent: ua,
-        evidence: { job_number: row.job_number || null },
-      });
+    } catch (err) {
+      console.warn('[booking-job-create] consent/audit soft-fail', err && err.message);
     }
-    await recordSecurityAudit(client.admin, {
-      eventType: 'booking',
-      action: 'job_create',
-      result: 'ok',
-      targetType: 'job',
-      targetId: String((data && (data.id || data.job_number)) || row.job_number || ''),
-      ip,
-      userAgent: ua,
-      meta: { phone_tail: phoneNorm.slice(-4), brand: String(brand).slice(0, 40) },
-    });
-  } catch (err) {
-    console.warn('[booking-job-create] consent/audit soft-fail', err && err.message);
+  };
+
+  const sendCustomerWhatsApp = async () => {
+    try {
+      let customerName = '';
+      const customerId =
+        (data && (data.customer_id || data.customerId)) || row.customer_id || null;
+      if (customerId) {
+        try {
+          const { data: cust } = await client.admin
+            .from('customers')
+            .select('full_name')
+            .eq('id', customerId)
+            .maybeSingle();
+          customerName = (cust && cust.full_name) || '';
+        } catch {
+          /* best-effort */
+        }
+      }
+      const waRequirements = Array.isArray(row.requirements) ? row.requirements[0] : null;
+      await maybeSendOnlineBookingConfirmationWhatsApp(client.admin, {
+        phone: phoneNorm,
+        customerName,
+        customerId,
+        jobNumber: (data && (data.job_number || data.jobNumber)) || row.job_number,
+        scheduledDate: row.scheduled_date,
+        scheduledTimeSlot: row.scheduled_time_slot,
+        customTime: waRequirements ? waRequirements.custom_time : null,
+        bookingSource: row.booking_source,
+        bookingDomain: row.booking_domain,
+      });
+    } catch (err) {
+      console.error('[booking-job-create] customer WA confirm failed:', err && err.message);
+    }
+  };
+
+  if (offerDirectBook) {
+    // Offer checkout should confirm as soon as the job exists. WhatsApp + owner
+    // email already run in booking-notify-background; wait only long enough to
+    // accept that background work, and persist consent in parallel.
+    await Promise.all([
+      triggerOwnerNotification(event, client, row, phoneNorm, data),
+      persistConsent(),
+    ]);
+  } else {
+    // Customer WhatsApp confirmation — soft-fail, independent of owner email /
+    // background notify (so a 202 background path can never skip WA).
+    await sendCustomerWhatsApp();
+    await triggerOwnerNotification(event, client, row, phoneNorm, data);
+    await persistConsent();
   }
 
   return jsonResponse(200, corsHeaders, { data });

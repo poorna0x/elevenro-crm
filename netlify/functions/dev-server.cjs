@@ -120,6 +120,8 @@ const server = http.createServer((req, res) => {
   } else if (req.url.startsWith('/.netlify/functions/booking-intent')) {
     delete require.cache[require.resolve('./booking-intent')];
     handler = require('./booking-intent');
+  } else if (req.url.startsWith('/.netlify/functions/booking-notify-background')) {
+    handler = tryRequire('./booking-notify-background');
   } else if (req.url.startsWith('/.netlify/functions/booking-notify')) {
     handler = bookingNotify;
   } else if (req.url.startsWith('/.netlify/functions/warranty-lookup')) {
@@ -189,7 +191,19 @@ const server = http.createServer((req, res) => {
         };
 
         const context = {};
-        
+        const isBackground = String(req.url || '').includes('-background');
+
+        // Match Netlify: background functions return 202 immediately and keep running.
+        if (isBackground) {
+          responseSent = true;
+          res.writeHead(202, { 'Content-Type': 'application/json' });
+          res.end('');
+          void Promise.resolve(handler.handler(event, context)).catch((error) => {
+            console.error('Background function failed:', error);
+          });
+          return;
+        }
+
         // Call the handler function
         const result = await handler.handler(event, context);
         

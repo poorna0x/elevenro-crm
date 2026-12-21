@@ -88,7 +88,11 @@ export default function AdsOfferCheckout({
   const [leaveDates, setLeaveDates] = useState<string[]>([]);
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
   const intentLastSentRef = useRef('');
-  const customerLookupRef = useRef<{ phone: string; id: string | null } | null>(null);
+  const customerLookupRef = useRef<{
+    phone: string;
+    id: string | null;
+    promise: Promise<string | null>;
+  } | null>(null);
   const captchaOkRef = useRef(captchaOk);
   const altchaLoginTokenRef = useRef(altchaLoginToken);
   const altchaPayloadRef = useRef(altchaPayload);
@@ -154,14 +158,17 @@ export default function AdsOfferCheckout({
     const phoneNorm = normalizePhone(phone);
     if (customerLookupRef.current?.phone === phoneNorm) return;
     let cancelled = false;
-    void getBookingCustomerByPhone(phoneNorm, {
+    const promise = getBookingCustomerByPhone(phoneNorm, {
       altchaLoginToken,
       altchaPayload: altchaPayload || undefined,
     }).then((lookup) => {
-      if (cancelled) return;
       const id = (lookup.data as { id?: string } | null)?.id || null;
-      customerLookupRef.current = { phone: phoneNorm, id };
+      if (!cancelled && customerLookupRef.current?.phone === phoneNorm) {
+        customerLookupRef.current = { phone: phoneNorm, id, promise };
+      }
+      return id;
     });
+    customerLookupRef.current = { phone: phoneNorm, id: null, promise };
     return () => {
       cancelled = true;
     };
@@ -255,9 +262,13 @@ export default function AdsOfferCheckout({
       };
 
       const cached = customerLookupRef.current;
+      let cachedId = cached?.phone === phoneNorm ? cached.id : null;
+      if (cached?.phone === phoneNorm && cached.promise) {
+        cachedId = await cached.promise;
+      }
       const lookup =
-        cached?.phone === phoneNorm && cached.id
-          ? { data: { id: cached.id }, error: null }
+        cached?.phone === phoneNorm
+          ? { data: cachedId ? { id: cachedId } : null, error: null }
           : await getBookingCustomerByPhone(phoneNorm, altchaCtx);
       let customer = lookup.data as { id?: string } | null;
 
@@ -288,7 +299,11 @@ export default function AdsOfferCheckout({
       }
 
       if (!customer?.id) throw new Error('Could not save customer details.');
-      customerLookupRef.current = { phone: phoneNorm, id: customer.id };
+      customerLookupRef.current = {
+        phone: phoneNorm,
+        id: customer.id,
+        promise: Promise.resolve(customer.id),
+      };
       if (services.length === 0) throw new Error('Your cart is empty.');
 
       const jobNumbers: string[] = [];
@@ -362,17 +377,13 @@ export default function AdsOfferCheckout({
           altchaCtx
         );
       }
+      toast.dismiss();
       setDone({
         jobNumbers,
         serviceLabel:
           services.length === 1 ? services[0].title : `${services.length} services`,
       });
       onCloseCart();
-      toast.success(
-        services.length > 1
-          ? `${services.length} bookings confirmed!`
-          : 'Booking confirmed!'
-      );
     } catch (err) {
       setTurnstileToken('');
       onTurnstileInvalid?.();
@@ -450,7 +461,7 @@ export default function AdsOfferCheckout({
               style={{ borderColor: LINE, color: INK }}
             >
               <Phone className="h-4 w-4" />
-              Call us · {CALL_PHONE_DISPLAY}
+              Call support · {CALL_PHONE_DISPLAY}
             </a>
           </div>
         </div>
@@ -468,7 +479,8 @@ export default function AdsOfferCheckout({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border"
+            disabled={submitting}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border disabled:opacity-40"
             style={{ borderColor: LINE }}
             aria-label="Back"
           >
@@ -620,23 +632,34 @@ export default function AdsOfferCheckout({
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Booking…
+                Confirming…
               </>
             ) : (
               `Book · ${formatAdsInr(cartTotal)}`
             )}
           </button>
-
-          <a
-            href={CALL_PHONE_HREF}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold"
-            style={{ borderColor: LINE, color: INK }}
-          >
-            <Phone className="h-4 w-4" />
-            Call us · {CALL_PHONE_DISPLAY}
-          </a>
         </div>
       </div>
+
+      {submitting ? (
+        <div
+          className="offer-book-wait fixed inset-0 z-[80] flex items-center justify-center bg-white/92 px-6"
+          role="alertdialog"
+          aria-live="assertive"
+          aria-busy="true"
+          aria-label="Confirming your booking"
+        >
+          <div className="flex max-w-xs flex-col items-center text-center">
+            <Loader2 className="h-8 w-8 animate-spin" style={{ color: ACCENT }} />
+            <p className="mt-4 text-[17px] font-extrabold tracking-[-0.02em]" style={{ color: INK }}>
+              Confirming your booking
+            </p>
+            <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: MUTED }}>
+              Please keep this page open until it finishes.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {!captchaOk && !preparedAltcha?.loginToken && (
         <AltchaWidget
