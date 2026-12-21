@@ -11,6 +11,8 @@ export async function createBookingJob(
     acceptLegal?: boolean;
     noticeVersion?: string;
     brand?: string;
+    offerDirectBook?: boolean;
+    turnstileToken?: string;
   }
 ) {
   const controller = new AbortController();
@@ -28,6 +30,8 @@ export async function createBookingJob(
         consumeToken: options?.consumeToken !== false,
         // Firebase ID token from Phone Auth; verified server-side when OTP is enforced.
         phoneToken: options?.phoneToken,
+        offerDirectBook: options?.offerDirectBook === true,
+        turnstileToken: options?.turnstileToken,
         acceptLegal: options?.acceptLegal === true,
         noticeVersion: options?.noticeVersion || '2026-08-14',
         brand: options?.brand || 'elevenro',

@@ -99,6 +99,8 @@ interface TurnstileWidgetProps {
   className?: string;
   size?: 'normal' | 'compact' | 'flexible';
   theme?: 'light' | 'dark' | 'auto';
+  /** Hidden background check — no visible Cloudflare box. */
+  invisible?: boolean;
 }
 
 export interface TurnstileWidgetHandle {
@@ -114,7 +116,7 @@ function readSiteKey(): string {
 
 const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
   function TurnstileWidget(
-    { onToken, action, className = '', size = 'flexible', theme = 'light' },
+    { onToken, action, className = '', size = 'flexible', theme = 'light', invisible = false },
     ref
   ) {
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -177,8 +179,8 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
           sitekey: siteKey,
           action,
           theme,
-          size,
-          appearance: 'always',
+          size: invisible ? 'flexible' : size,
+          appearance: invisible ? 'interaction-only' : 'always',
           callback: (token: string) => {
             setError(null);
             autoRetryRef.current = 0;
@@ -199,7 +201,7 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
         setError(msg);
         onTokenRef.current('');
       }
-    }, [siteKey, action, theme, size]);
+    }, [siteKey, action, theme, size, invisible]);
 
     const resetWidget = useCallback(() => {
       onTokenRef.current('');
@@ -246,8 +248,12 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
 
     return (
       <div className={`flex flex-col items-center w-full ${className}`}>
-        <div ref={containerRef} className="cf-turnstile-container" />
-        {error && (
+        <div
+          ref={containerRef}
+          className="cf-turnstile-container"
+          style={invisible ? { minWidth: 1, minHeight: 1 } : undefined}
+        />
+        {error && !invisible && (
           <div className="mt-2 flex flex-col items-center gap-1.5">
             <p className="text-xs text-destructive text-center" role="alert">
               {error}

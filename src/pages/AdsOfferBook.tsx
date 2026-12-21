@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,11 +15,12 @@ import {
   Zap,
   X,
 } from 'lucide-react';
-import AdsOfferCheckout from '@/components/AdsOfferCheckout';
+import { isTurnstileEnabled } from '@/components/TurnstileWidget';
 import AdsOfferLegalContent, {
   OFFER_LEGAL_DOCS,
   type OfferLegalId,
 } from '@/components/AdsOfferLegalContent';
+
 import { trackBookStart } from '@/lib/googleAnalytics';
 import {
   ADS_OFFER_BRANDS_SERVICED,
@@ -39,6 +40,10 @@ import {
   rememberOfferPhoto,
 } from '@/lib/adsOfferImages';
 import { cn } from '@/lib/utils';
+
+const AdsOfferCheckout = lazy(() => import('@/components/AdsOfferCheckout'));
+const AltchaWidget = lazy(() => import('@/components/AltchaWidget'));
+const TurnstileWidget = lazy(() => import('@/components/TurnstileWidget'));
 
 /** Soft charcoal marketplace palette for /offer */
 const ACCENT = '#3F3F46';
@@ -346,7 +351,46 @@ export default function AdsOfferBook() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [legalId, setLegalId] = useState<OfferLegalId | null>(null);
   const [ctaPulse, setCtaPulse] = useState(false);
+  const [preparedAltcha, setPreparedAltcha] = useState<{
+    payload: string;
+    loginToken: string;
+  } | null>(null);
+  const [preparedTurnstileToken, setPreparedTurnstileToken] = useState('');
+  const [turnstileNonce, setTurnstileNonce] = useState(0);
+  const [securityArmed, setSecurityArmed] = useState(false);
   const prevCartLen = useRef(0);
+
+  useEffect(() => {
+    if (!preparedTurnstileToken) return;
+    const refresh = window.setTimeout(() => {
+      setPreparedTurnstileToken('');
+      setTurnstileNonce((n) => n + 1);
+    }, 4 * 60 * 1000);
+    return () => window.clearTimeout(refresh);
+  }, [preparedTurnstileToken]);
+
+  useEffect(() => {
+    const arm = () => setSecurityArmed(true);
+    window.addEventListener('pointerdown', arm, { once: true, passive: true });
+    window.addEventListener('keydown', arm, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', arm);
+      window.removeEventListener('keydown', arm);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!securityArmed && cart.length === 0 && !checkoutOpen) return;
+    void import('@/components/AdsOfferCheckout');
+    const warmInit: RequestInit = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ warmup: true }),
+      keepalive: true,
+    };
+    void fetch('/.netlify/functions/booking-job-create', warmInit).catch(() => {});
+    void fetch('/.netlify/functions/booking-customer-mutate', warmInit).catch(() => {});
+  }, [securityArmed, cart.length, checkoutOpen]);
 
   useEffect(() => {
     if (cart.length > prevCartLen.current) {
@@ -1354,13 +1398,63 @@ export default function AdsOfferBook() {
         </div>
       )}
 
+      {isTurnstileEnabled() && (cart.length > 0 || checkoutOpen) && (
+        <div
+          className="pointer-events-none fixed bottom-0 right-0 h-[70px] w-[300px] overflow-hidden opacity-0"
+          aria-hidden="true"
+        >
+          <Suspense fallback={null}>
+            <TurnstileWidget
+              key={turnstileNonce}
+              action="booking"
+              invisible
+              onToken={setPreparedTurnstileToken}
+            />
+          </Suspense>
+        </div>
+      )}
+
+      {(securityArmed || cart.length > 0 || checkoutOpen) && !preparedAltcha && (
+        <Suspense fallback={null}>
+          <AltchaWidget
+            tokenPurpose="booking"
+            hidden
+            autoStart
+            onVerify={(verified, payload, loginToken) => {
+              if (verified && loginToken) {
+                setPreparedAltcha({ payload: payload || '', loginToken });
+              }
+            }}
+          />
+        </Suspense>
+      )}
+
       {checkoutOpen && checkoutServices.length > 0 && (
-        <AdsOfferCheckout
-          services={checkoutServices}
-          onBack={() => setCheckoutOpen(false)}
-          onCloseCart={() => setCart([])}
-          onOpenLegal={openLegal}
-        />
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[60] bg-white" aria-busy="true" />
+          }
+        >
+          <AdsOfferCheckout
+            services={checkoutServices}
+            preparedAltcha={preparedAltcha}
+            preparedTurnstileToken={preparedTurnstileToken}
+            onTurnstileInvalid={() => {
+              setPreparedTurnstileToken('');
+              setTurnstileNonce((n) => n + 1);
+            }}
+            onBack={() => {
+              setCheckoutOpen(false);
+              setCheckoutServices([]);
+            }}
+            onCloseCart={() => {
+              setCart([]);
+              setPreparedTurnstileToken('');
+              setTurnstileNonce((n) => n + 1);
+            }}
+            onOpenLegal={openLegal}
+          />
+        </Suspense>
       )}
 
       {legalDoc && (

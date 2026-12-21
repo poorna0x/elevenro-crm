@@ -13,7 +13,31 @@ const {
 const { sendBookingAdminNotification } = require('./booking-notify');
 const { maybeSendOnlineBookingConfirmationWhatsApp } = require('./booking-confirmation-whatsapp-helper');
 const { isOtpEnforced, verifyFirebasePhoneToken, warmFirebaseAdmin } = require('./otp-guard');
+const { isProduction } = require('./cors-helper');
 const { assertBookingRowInServiceHub } = require('./booking-service-hub-helper');
+
+async function verifyTurnstileToken(token, remoteIp) {
+  const secret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+  if (!secret) return true;
+  const response = String(token || '').trim();
+  if (!response || response.length > 4096) return false;
+  try {
+    const body = new URLSearchParams();
+    body.set('secret', secret);
+    body.set('response', response);
+    if (remoteIp) body.set('remoteip', remoteIp);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const data = await res.json().catch(() => null);
+    return Boolean(data && data.success === true);
+  } catch (err) {
+    console.warn('[booking-job-create] turnstile verify failed', err && err.message);
+    return false;
+  }
+}
 
 // Trigger the owner notification as a Netlify background function so the booking
 // response returns immediately — the (slow) SMTP send no longer blocks the
@@ -179,23 +203,50 @@ exports.handler = async (event) => {
   const altcha = verifyAltcha(body, corsHeaders);
   if (!altcha.ok) return altcha.response;
 
-  const otpEnforced = await isOtpEnforced();
-  // Fail-open detector: the client completed OTP (sent a token) but the server
-  // is not configured to verify it. This means anyone could skip OTP. Surfaces
-  // in Netlify function logs so the misconfig is caught quickly.
-  if (body.phoneToken && !otpEnforced) {
-    console.warn(
-      '[booking-job-create] SECURITY: received an OTP phone token but server ' +
-        'enforcement is OFF. Set OTP_ENFORCED=true and put firebase_service_account ' +
-        'in app_secrets (not Netlify env) so the phone token is actually verified.'
-    );
-  }
-  if (otpEnforced) {
-    const phoneCheck = await verifyFirebasePhoneToken(body.phoneToken, phoneNorm);
-    if (!phoneCheck.ok) {
-      return jsonResponse(403, corsHeaders, {
-        error: phoneCheck.error || 'Phone verification required',
-      });
+  const offerDirectBook = body.offerDirectBook === true;
+  if (offerDirectBook) {
+    const source = String(
+      (body.row && (body.row.booking_source || body.row.site_key)) || body.brand || ''
+    )
+      .trim()
+      .toLowerCase();
+    if (source !== 'elevenro') {
+      return jsonResponse(403, corsHeaders, { error: 'Phone verification required' });
+    }
+    const turnstileSecret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+    const turnstileToken = String(body.turnstileToken || '').trim();
+    if (!turnstileToken) {
+      return jsonResponse(403, corsHeaders, { error: 'Complete the security check and try again.' });
+    }
+    if (!turnstileSecret) {
+      if (isProduction()) {
+        return jsonResponse(503, corsHeaders, { error: 'Security check unavailable' });
+      }
+    } else {
+      const turnstileOk = await verifyTurnstileToken(turnstileToken, getClientIdentifier(event));
+      if (!turnstileOk) {
+        return jsonResponse(403, corsHeaders, { error: 'Security check failed. Please try again.' });
+      }
+    }
+  } else {
+    const otpEnforced = await isOtpEnforced();
+    // Fail-open detector: the client completed OTP (sent a token) but the server
+    // is not configured to verify it. This means anyone could skip OTP. Surfaces
+    // in Netlify function logs so the misconfig is caught quickly.
+    if (body.phoneToken && !otpEnforced) {
+      console.warn(
+        '[booking-job-create] SECURITY: received an OTP phone token but server ' +
+          'enforcement is OFF. Set OTP_ENFORCED=true and put firebase_service_account ' +
+          'in app_secrets (not Netlify env) so the phone token is actually verified.'
+      );
+    }
+    if (otpEnforced) {
+      const phoneCheck = await verifyFirebasePhoneToken(body.phoneToken, phoneNorm);
+      if (!phoneCheck.ok) {
+        return jsonResponse(403, corsHeaders, {
+          error: phoneCheck.error || 'Phone verification required',
+        });
+      }
     }
   }
 
@@ -204,13 +255,28 @@ exports.handler = async (event) => {
     return jsonResponse(400, corsHeaders, { error: 'Missing job data' });
   }
 
+  if (offerDirectBook) {
+    const bookedDay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    row.scheduled_date = bookedDay;
+    const sub = String(row.service_sub_type || row.service || '').trim();
+    if (!row.service_sub_type) {
+      row.service_sub_type = sub === 'Inspection' || !sub ? 'Service' : sub;
+    }
+    if (String(row.service_sub_type).trim() === 'Inspection') {
+      row.service_sub_type = 'Service';
+    }
+    if (!row.scheduled_time_slot) row.scheduled_time_slot = 'MORNING';
+  }
+
   const client = getServiceClient();
   if (client.error) {
     return jsonResponse(500, corsHeaders, { error: client.error });
   }
 
   try {
-    const coverage = await assertBookingRowInServiceHub(client.admin, row);
+    const coverage = offerDirectBook && !row.service_location
+      ? { ok: true }
+      : await assertBookingRowInServiceHub(client.admin, row);
     if (!coverage.ok) {
       return jsonResponse(422, corsHeaders, {
         error: coverage.message || 'We do not currently serve this location.',

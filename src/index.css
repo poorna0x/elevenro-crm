@@ -373,6 +373,152 @@
   border: 0;
 }
 
+/* Lock the offer page behind checkout so bottom overscroll cannot reveal it. */
+html.offer-checkout-lock,
+html.offer-checkout-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  background-color: #f7f7f8;
+}
+
+.offer-checkout-shell {
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.offer-confirm-badge {
+  position: relative;
+  display: flex;
+  height: 5.25rem;
+  width: 5.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #166534;
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(22, 101, 52, 0.22);
+  animation: offer-confirm-pop 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.offer-confirm-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 2px solid rgba(22, 101, 52, 0.22);
+  animation: offer-confirm-ring 900ms ease-out 120ms both;
+}
+
+.offer-confirm-tick {
+  width: 3.15rem;
+  height: 3.15rem;
+}
+
+.offer-confirm-tick-circle,
+.offer-confirm-tick-mark {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.offer-confirm-tick-circle {
+  stroke-width: 2.4;
+  stroke-dasharray: 145;
+  stroke-dashoffset: 145;
+  animation: offer-confirm-draw 520ms ease-out 80ms both;
+}
+
+.offer-confirm-tick-mark {
+  stroke-width: 3.2;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: offer-confirm-draw 320ms ease-out 420ms both;
+}
+
+.offer-confirm-copy,
+.offer-confirm-card,
+.offer-confirm-cta,
+.offer-confirm-call {
+  animation: offer-confirm-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.offer-confirm-copy:nth-of-type(1) {
+  animation-delay: 80ms;
+}
+
+.offer-confirm-card {
+  animation-delay: 160ms;
+}
+
+.offer-confirm-cta {
+  animation-delay: 240ms;
+}
+
+.offer-confirm-call {
+  animation-delay: 300ms;
+}
+
+@keyframes offer-confirm-pop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes offer-confirm-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes offer-confirm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes offer-confirm-rise {
+  0% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-confirm-badge,
+  .offer-confirm-ring,
+  .offer-confirm-tick-circle,
+  .offer-confirm-tick-mark,
+  .offer-confirm-copy,
+  .offer-confirm-card,
+  .offer-confirm-cta,
+  .offer-confirm-call {
+    animation: none;
+  }
+
+  .offer-confirm-tick-circle,
+  .offer-confirm-tick-mark {
+    stroke-dashoffset: 0;
+  }
+}
+
   /* SEO optimization - Hide detailed pincode content from users but keep for SEO */
   .seo-hidden {
     display: none !important;
