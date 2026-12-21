@@ -33,6 +33,7 @@ import {
   markWebsiteBookingIntentBooked,
   pushWebsiteBookingIntent,
 } from '@/lib/bookingIntent';
+import { normalizeIndianMobileInput } from '@/lib/utils';
 
 const ACCENT = '#3F3F46';
 const INK = '#27272A';
@@ -55,16 +56,24 @@ type Props = {
 };
 
 function normalizePhone(phone: string): string {
-  let cleaned = phone.replace(/\D/g, '');
-  if (cleaned.startsWith('91') && cleaned.length === 12) cleaned = cleaned.slice(2);
-  else if (cleaned.startsWith('0') && cleaned.length === 11) cleaned = cleaned.slice(1);
-  else if (cleaned.length > 10) cleaned = cleaned.slice(-10);
-  return cleaned.length === 10 ? cleaned : phone;
+  return normalizeIndianMobileInput(phone);
 }
 
 function validPhone(phone: string): boolean {
-  const n = normalizePhone(phone);
-  return /^[6-9]\d{9}$/.test(n);
+  return /^[6-9]\d{9}$/.test(normalizePhone(phone));
+}
+
+function capitalizeNameWords(value: string): string {
+  const trailingSpace = /\s$/.test(value) ? ' ' : '';
+  const normalized = value.replace(/^\s+/, '').replace(/\s+/g, ' ');
+  if (!normalized) return '';
+  return (
+    normalized
+      .split(' ')
+      .filter(Boolean)
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ') + trailingSpace
+  );
 }
 
 export default function AdsOfferCheckout({
@@ -555,20 +564,29 @@ export default function AdsOfferCheckout({
             <Input
               id="offer-phone"
               type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(normalizePhone(e.target.value))}
               className="mt-1"
               placeholder="9876543210"
             />
+            {phone && !validPhone(phone) && normalizePhone(phone).length >= 10 ? (
+              <p className="mt-1.5 text-xs font-medium" style={{ color: '#B91C1C' }}>
+                Enter a valid 10-digit mobile number.
+              </p>
+            ) : null}
           </div>
           <div>
             <Label htmlFor="offer-name">Full name *</Label>
             <Input
               id="offer-name"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => setFullName(capitalizeNameWords(e.target.value))}
               className="mt-1"
               placeholder="Your name"
+              autoComplete="name"
+              autoCapitalize="words"
             />
           </div>
 
