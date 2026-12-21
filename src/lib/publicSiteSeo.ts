@@ -197,11 +197,18 @@ function buildAreaServed(profile: BrandSeoProfile) {
   ];
 }
 
-export function buildLocalBusinessJsonLd(profile: BrandSeoProfile, pageUrl: string): object {
+export function buildLocalBusinessJsonLd(
+  profile: BrandSeoProfile,
+  pageUrl: string,
+  pathname = '/'
+): object {
+  const clean = pathname.replace(/\/$/, '') || '/';
+  const isElevenOffer = profile.siteKey === 'elevenro' && (clean === '/offer' || clean === '/gads');
+  const bookPath = isElevenOffer ? '/offer' : '/book';
   return {
     '@context': 'https://schema.org',
     '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
-    name: `${profile.brandName} - RO Water Purifier Service in Bengaluru`,
+    name: profile.siteKey === 'elevenro' ? profile.brandName : `${profile.brandName} - RO Water Purifier Service in Bengaluru`,
     description: profile.defaultDescription,
     url: profile.origin,
     '@id': `${profile.origin}/#localbusiness`,
@@ -226,21 +233,38 @@ export function buildLocalBusinessJsonLd(profile: BrandSeoProfile, pageUrl: stri
       latitude: profile.geo.latitude,
       longitude: profile.geo.longitude,
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '08:00',
-        closes: '20:00',
-      },
-    ],
+    openingHoursSpecification:
+      profile.siteKey === 'elevenro'
+        ? [
+            {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+              opens: '08:00',
+              closes: '20:00',
+            },
+            {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: ['Saturday', 'Sunday'],
+              opens: '09:00',
+              closes: '18:00',
+            },
+          ]
+        : [
+            {
+              '@type': 'OpeningHoursSpecification',
+              dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+              opens: '08:00',
+              closes: '20:00',
+            },
+          ],
     areaServed: buildAreaServed(profile),
     sameAs: [profile.origin],
+    hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${profile.streetAddress}, ${profile.city} ${profile.pincode}`)}`,
     potentialAction: {
       '@type': 'ReserveAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${profile.origin}/book`,
+        urlTemplate: `${profile.origin}${bookPath}`,
         actionPlatform: ['http://schema.org/DesktopWebPlatform', 'http://schema.org/MobileWebPlatform'],
       },
       result: { '@type': 'Reservation', name: 'RO Service Booking' },
@@ -549,7 +573,7 @@ export function buildPublicSiteJsonLd(siteKey: PublicSiteKey, pathname: string):
   const profile = getBrandSeoProfile(siteKey);
   const pageUrl = buildCanonicalUrl(pathname, siteKey);
   const schemas: object[] = [
-    buildLocalBusinessJsonLd(profile, pageUrl),
+    buildLocalBusinessJsonLd(profile, pageUrl, pathname),
     buildOrganizationJsonLd(profile),
     buildWebSiteJsonLd(profile),
   ];
@@ -565,6 +589,69 @@ export function buildRouteOnlyJsonLd(siteKey: PublicSiteKey, pathname: string): 
 
   const breadcrumb = buildBreadcrumbJsonLd(profile, pathname);
   if (breadcrumb) schemas.push(breadcrumb);
+
+  if (siteKey === 'elevenro' && (clean === '/offer' || clean === '/gads')) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: 'Water purifier service in Bengaluru',
+      description:
+        'Eleven RO books water purifier check-up from ₹199, wall-mounted installation ₹499 and uninstallation ₹399 across Bangalore.',
+      url: pageUrl,
+      provider: {
+        '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
+        '@id': `${profile.origin}/#localbusiness`,
+        name: profile.brandName,
+        telephone: profile.primaryPhone,
+        url: profile.origin,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: profile.streetAddress,
+          addressLocality: profile.city,
+          addressRegion: profile.state,
+          postalCode: profile.pincode,
+          addressCountry: 'IN',
+        },
+      },
+      areaServed: { '@type': 'City', name: 'Bengaluru', alternateName: 'Bangalore' },
+      offers: [
+        { '@type': 'Offer', name: 'Water purifier check-up', price: '199', priceCurrency: 'INR' },
+        { '@type': 'Offer', name: 'Wall-mounted installation', price: '499', priceCurrency: 'INR' },
+        { '@type': 'Offer', name: 'Uninstallation', price: '399', priceCurrency: 'INR' },
+      ],
+    });
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How do I book water purifier service near me in Bangalore?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Choose a purifier check-up, wall-mounted installation or uninstallation on elevenro.com/offer. Add services to the cart and checkout with your Bengaluru address.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'How much does water purifier service cost?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Check-up starts at ₹199. Wall-mounted installation is ₹499. Uninstallation is ₹399. Filters, membranes and extra work are quoted separately.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Where is Eleven RO located?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Eleven RO is at 170, 2nd Cross Rd, Anjanapura 5th Block, Anjanapura Township, Bengaluru 560108. Call 9880693311 or 8792467611.',
+          },
+        },
+      ],
+    });
+    return schemas;
+  }
 
   const servicePage = findServicePage(clean);
   if (servicePage) {

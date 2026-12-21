@@ -27,6 +27,14 @@
   var pathSegment = (location.pathname || '/').replace(/\/$/, '') || '';
   var pageUrl = origin + (pathSegment ? pathSegment : '');
   var isReview = /^\/review(\/|$)/.test('/' + (pathSegment || ''));
+  var isOffer = pathSegment === '/offer' || pathSegment === '/gads';
+  if (isOffer) {
+    title = 'Water Purifier Service in Bangalore from ₹199 | Eleven RO';
+    description =
+      'Book Eleven RO water purifier check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399 across Bangalore. Same-day doorstep slots in Bengaluru. Call 9880693311.';
+    ogTitle = title;
+    ogDescription = description;
+  }
   var isNoIndex =
     isReview ||
     /^\/(technician-id|technician\/|technician$|admin|dashboard|search|settings|calling|product-verify|c)(\/|$)/.test(

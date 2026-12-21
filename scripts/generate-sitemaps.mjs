@@ -75,6 +75,7 @@ const staticPaths = [
   { path: '/services', priority: '0.95', changefreq: 'weekly' },
   { path: '/service-areas', priority: '0.95', changefreq: 'weekly' },
   { path: '/book', priority: '0.95', changefreq: 'daily' },
+  { path: '/offer', priority: '0.96', changefreq: 'weekly' },
   { path: '/about', priority: '0.8', changefreq: 'monthly' },
   { path: '/contact', priority: '0.8', changefreq: 'monthly' },
   { path: '/careers', priority: '0.7', changefreq: 'weekly' },

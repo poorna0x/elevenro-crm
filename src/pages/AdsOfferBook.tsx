@@ -512,6 +512,14 @@ export default function AdsOfferBook() {
           cart.length > 0 ? 'pb-32' : 'pb-10'
         )}
       >
+        <article className="offer-seo-bot" aria-hidden="true" inert="">
+          <p>Eleven RO water purifier service in Bengaluru</p>
+          <p>
+            Eleven RO books water purifier check-up from ₹199, wall-mounted installation ₹499 and
+            uninstallation ₹399 across Bangalore. Workshop: 170, 2nd Cross Rd, Anjanapura 5th Block,
+            Anjanapura Township, Bengaluru 560108. Call {PHONE_DISPLAY} or 8792467611.
+          </p>
+        </article>
         {/* Mobile hero — minimal */}
         <section
           className="mb-5 rounded-3xl border bg-white p-4 lg:hidden"
@@ -1161,9 +1169,17 @@ export default function AdsOfferBook() {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-sm space-y-3">
               <BrandMark size="md" />
+              <p className="text-[13px] font-semibold leading-snug" style={{ color: INK }}>
+                Eleven RO
+              </p>
               <p className="text-[13px] leading-relaxed" style={{ color: MUTED }}>
                 Water purifier service, repair, installation and uninstallation across Bangalore.
               </p>
+              <address className="not-italic text-[13px] leading-relaxed" style={{ color: MUTED }}>
+                170, 2nd Cross Rd, Anjanapura 5th Block, Anjanapura Township, Bengaluru 560108
+                <br />
+                Mon–Fri 8 AM–8 PM · Sat–Sun 9 AM–6 PM
+              </address>
               <a
                 href={PHONE_HREF}
                 className="inline-flex items-center gap-2 text-[14px] font-bold"
@@ -1171,6 +1187,14 @@ export default function AdsOfferBook() {
               >
                 <Phone className="h-4 w-4" />
                 {PHONE_DISPLAY}
+              </a>
+              <a
+                href="tel:+918792467611"
+                className="inline-flex items-center gap-2 text-[14px] font-bold"
+                style={{ color: INK }}
+              >
+                <Phone className="h-4 w-4" />
+                8792467611
               </a>
             </div>
 

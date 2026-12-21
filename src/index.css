@@ -359,6 +359,20 @@
     animation-delay: 0.4s;
   }
 
+/* Offer-page NAP copy stays in HTML for crawlers and out of the booking UI. */
+.offer-seo-bot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
   /* SEO optimization - Hide detailed pincode content from users but keep for SEO */
   .seo-hidden {
     display: none !important;

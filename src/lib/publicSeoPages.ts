@@ -259,9 +259,11 @@ const STATIC_PAGE_SEO: Record<string, Partial<Record<PublicSiteKey, RouteSeo>>> 
       description: 'Book RO water purifier check-up, repair or installation online.',
     },
     elevenro: {
-      title: 'RO Service from ₹199 | Same-Day Booking Offer | Eleven RO',
+      title: 'Water Purifier Service in Bangalore from ₹199 | Eleven RO',
       description:
-        'Google offer: water purifier check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399. Same-day slots in Bengaluru. Parts extra if needed. Call 9880693311.',
+        'Book Eleven RO water purifier check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399 across Bangalore. Same-day doorstep slots in Bengaluru. Call 9880693311.',
+      keywords:
+        'Eleven RO, water purifier service Bangalore, RO service Bengaluru, RO check-up ₹199, RO installation Bangalore, RO uninstallation Bangalore, RO service Anjanapura, RO service JP Nagar, RO service Bannerghatta, same day RO service Eleven RO',
     },
   },
   '/contact': {

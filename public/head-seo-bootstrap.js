@@ -48,7 +48,7 @@
 
   function detectSiteKey() {
     var host = (window.location.hostname || '').toLowerCase();
-    return host.indexOf('elevenro.com') !== -1 ? 'elevenro' : 'hydrogenro';
+    return host.indexOf('hydrogenro.com') !== -1 ? 'hydrogenro' : 'elevenro';
   }
 
   function setMetaName(name, content) {
@@ -80,7 +80,8 @@
     document.head.appendChild(script);
   }
 
-  function buildElevenJsonLd(profile, pageUrl) {
+  function buildElevenJsonLd(profile, pageUrl, path) {
+    var isOffer = path === '/offer' || path === '/gads';
     var areaServed = [
       {
         '@type': 'City',
@@ -95,7 +96,7 @@
       {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
-        name: profile.brandName + ' - RO Water Purifier Service in Bengaluru',
+        name: profile.brandName,
         description: profile.defaultDescription,
         url: profile.origin,
         '@id': profile.origin + '/#localbusiness',
@@ -119,11 +120,28 @@
         },
         areaServed: areaServed,
         sameAs: [profile.origin],
+        hasMap:
+          'https://www.google.com/maps/search/?api=1&query=' +
+          encodeURIComponent(profile.streetAddress + ', ' + profile.city + ' ' + profile.pincode),
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            opens: '08:00',
+            closes: '20:00',
+          },
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Saturday', 'Sunday'],
+            opens: '09:00',
+            closes: '18:00',
+          },
+        ],
         potentialAction: {
           '@type': 'ReserveAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: profile.origin + '/book',
+            urlTemplate: profile.origin + (isOffer ? '/offer' : '/book'),
           },
         },
         mainEntityOfPage: pageUrl,
@@ -180,7 +198,38 @@
     );
 
     injectJsonLd(
-      {
+      isOffer
+        ? {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'How do I book water purifier service near me in Bangalore?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Choose a purifier check-up, wall-mounted installation or uninstallation on elevenro.com/offer. Add services to the cart and checkout with your Bengaluru address.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'How much does water purifier service cost?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Check-up starts at ₹199. Wall-mounted installation is ₹499. Uninstallation is ₹399. Filters, membranes and extra work are quoted separately.',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: 'Where is Eleven RO located?',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: 'Eleven RO is at 170, 2nd Cross Rd, Anjanapura 5th Block, Anjanapura Township, Bengaluru 560108. Call 9880693311 or 8792467611.',
+                },
+              },
+            ],
+          }
+        : {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: [
@@ -230,6 +279,15 @@
     var clean = path || '/';
     if (clean === '/') {
       return { title: profile.defaultTitle, description: profile.defaultDescription, keywords: profile.keywords };
+    }
+    if (profile.brandName === 'Eleven RO' && (clean === '/offer' || clean === '/gads')) {
+      return {
+        title: 'Water Purifier Service in Bangalore from ₹199 | Eleven RO',
+        description:
+          'Book Eleven RO water purifier check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399 across Bangalore. Same-day doorstep slots in Bengaluru. Call 9880693311.',
+        keywords:
+          'Eleven RO, water purifier service Bangalore, RO service Bengaluru, RO check-up ₹199, RO installation Bangalore, RO uninstallation Bangalore, RO service Anjanapura, RO service JP Nagar, same day RO service Eleven RO',
+      };
     }
     if (clean.indexOf('/ro-service-') === 0) {
       var slug = clean.replace('/ro-service-', '');
@@ -881,13 +939,15 @@
   setMetaName('twitter:description', routeSeo.description);
   setMetaName('twitter:image', profile.ogImage);
 
-  if (siteKey === 'elevenro') {
+  function applyElevenDomSeo() {
+    if (siteKey !== 'elevenro') return;
     var ldScripts = document.querySelectorAll('script[type="application/ld+json"]');
     for (var i = 0; i < ldScripts.length; i++) {
       var node = ldScripts[i];
+      if (node.getAttribute('data-dynamic-seo') === 'true') continue;
       if (node.parentNode) node.parentNode.removeChild(node);
     }
-    buildElevenJsonLd(profile, canonical);
+    buildElevenJsonLd(profile, canonical, p || '/');
 
     var hydrogenCrawler = document.getElementById('crawler-seo-hydrogenro');
     var elevenCrawler = document.getElementById('crawler-seo-elevenro');
@@ -895,10 +955,20 @@
       hydrogenCrawler.setAttribute('hidden', '');
       hydrogenCrawler.setAttribute('aria-hidden', 'true');
     }
-    if (elevenCrawler) {
+    if (p === '/offer' || p === '/gads') {
+      document.querySelectorAll('.seo-hidden').forEach(function (node) {
+        node.setAttribute('hidden', '');
+        node.setAttribute('aria-hidden', 'true');
+      });
+    } else if (elevenCrawler) {
       elevenCrawler.removeAttribute('hidden');
       elevenCrawler.removeAttribute('aria-hidden');
     }
+  }
+
+  applyElevenDomSeo();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyElevenDomSeo);
   }
 
   function removeFoucGuards() {

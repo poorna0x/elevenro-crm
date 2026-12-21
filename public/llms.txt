@@ -41,6 +41,7 @@ Yelahanka, Thanisandra, Jakkur, Bagalur, Budigere Cross, Devanahalli, Manyata Te
 ## Key Pages
 - Home: https://elevenro.com/
 - Book service: https://elevenro.com/book
+- Offer booking: https://elevenro.com/offer — check-up from ₹199, wall-mounted installation ₹499, uninstallation ₹399
 - Services: https://elevenro.com/services
 - Contact: https://elevenro.com/contact
 - Blog: https://elevenro.com/blog
