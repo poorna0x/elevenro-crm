@@ -55,8 +55,26 @@ type Props = {
   onOpenLegal?: (id: 'privacy' | 'terms') => void;
 };
 
-function normalizePhone(phone: string): string {
+function typedPhoneDigits(phone: string): string {
+  return phone.replace(/\D/g, '').slice(0, 10);
+}
+
+function resolvePastedPhone(phone: string): string {
   return normalizeIndianMobileInput(phone);
+}
+
+function looksLikePastedPhone(phone: string): boolean {
+  const digits = phone.replace(/\D/g, '');
+  return (
+    /[+\s\-()]/.test(phone) ||
+    digits.length > 10 ||
+    (digits.startsWith('91') && digits.length >= 12) ||
+    (digits.startsWith('0') && digits.length >= 11)
+  );
+}
+
+function normalizePhone(phone: string): string {
+  return looksLikePastedPhone(phone) ? resolvePastedPhone(phone) : typedPhoneDigits(phone);
 }
 
 function validPhone(phone: string): boolean {
@@ -567,11 +585,18 @@ export default function AdsOfferCheckout({
               inputMode="numeric"
               autoComplete="tel"
               value={phone}
-              onChange={(e) => setPhone(normalizePhone(e.target.value))}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setPhone(looksLikePastedPhone(raw) ? resolvePastedPhone(raw) : typedPhoneDigits(raw));
+              }}
+              onPaste={(e) => {
+                e.preventDefault();
+                setPhone(resolvePastedPhone(e.clipboardData.getData('text')));
+              }}
               className="mt-1"
               placeholder="9876543210"
             />
-            {phone && !validPhone(phone) && normalizePhone(phone).length >= 10 ? (
+            {phone.length >= 10 && !validPhone(phone) ? (
               <p className="mt-1.5 text-xs font-medium" style={{ color: '#B91C1C' }}>
                 Enter a valid 10-digit mobile number.
               </p>
