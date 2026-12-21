@@ -1219,11 +1219,6 @@ export default function AdsOfferBook() {
               <p className="text-[13px] leading-relaxed" style={{ color: MUTED }}>
                 Water purifier service, repair, installation and uninstallation across Bangalore.
               </p>
-              <address className="not-italic text-[13px] leading-relaxed" style={{ color: MUTED }}>
-                170, 2nd Cross Rd, Anjanapura 5th Block, Anjanapura Township, Bengaluru 560108
-                <br />
-                Mon–Fri 8 AM–8 PM · Sat–Sun 9 AM–6 PM
-              </address>
               <a
                 href={PHONE_HREF}
                 className="inline-flex items-center gap-2 text-[14px] font-bold"

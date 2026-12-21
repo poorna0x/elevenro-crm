@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { Phone, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import { markWebsiteBookDoor } from "@/lib/websiteBookingDoor";
 
@@ -15,8 +15,6 @@ const contactInfo: ContactItem[] = [
   { icon: Phone, label: "Phone", value: "+91 98806 93311", href: "tel:+919880693311" },
   { whatsapp: true, label: "WhatsApp", value: "+91 98806 93311", href: "https://wa.me/919880693311" },
   { icon: Mail, label: "Email", value: "mail@elevenro.com", href: "mailto:mail@elevenro.com" },
-  { icon: MapPin, label: "Address", value: "Bengaluru, Karnataka" },
-  { icon: Clock, label: "Working Hours", value: "Mon - Sat, 8:00 AM - 8:00 PM" },
 ];
 
 const ContactPage = () => {
