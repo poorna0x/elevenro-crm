@@ -491,7 +491,7 @@ export default function AdsOfferCheckout({
               Checkout
             </p>
             <p className="truncate text-xs font-medium" style={{ color: MUTED }}>
-              Name, phone, then book
+              Phone, name, then book
             </p>
           </div>
         </div>
@@ -551,16 +551,6 @@ export default function AdsOfferCheckout({
 
         <div className="space-y-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
           <div>
-            <Label htmlFor="offer-name">Full name *</Label>
-            <Input
-              id="offer-name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="mt-1"
-              placeholder="Your name"
-            />
-          </div>
-          <div>
             <Label htmlFor="offer-phone">Phone *</Label>
             <Input
               id="offer-phone"
@@ -569,6 +559,16 @@ export default function AdsOfferCheckout({
               onChange={(e) => setPhone(normalizePhone(e.target.value))}
               className="mt-1"
               placeholder="9876543210"
+            />
+          </div>
+          <div>
+            <Label htmlFor="offer-name">Full name *</Label>
+            <Input
+              id="offer-name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="mt-1"
+              placeholder="Your name"
             />
           </div>
 
