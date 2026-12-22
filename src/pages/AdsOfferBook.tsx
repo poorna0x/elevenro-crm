@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   BadgeCheck,
   Check,
   ChevronDown,
   ChevronRight,
   Clock3,
   Droplets,
+  Mail,
   Phone,
   ShieldCheck,
   ShoppingCart,
@@ -49,7 +49,7 @@ const TurnstileWidget = lazy(() => import('@/components/TurnstileWidget'));
 const ACCENT = '#3F3F46';
 const ACCENT_SOFT = '#F4F4F5';
 const INK = '#27272A';
-const MUTED = '#71717A';
+const MUTED = '#52525B';
 const LINE = '#E4E4E7';
 const SURFACE = '#FAFAFA';
 const PROMISE_GREEN = '#166534';
@@ -86,11 +86,14 @@ function useOfferCtaStyles() {
         to { transform: translateY(0); opacity: 1; }
       }
       @keyframes offer-cta-pulse {
-        0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(63,63,70,0.22); }
-        50% { transform: scale(1.04); box-shadow: 0 10px 28px rgba(63,63,70,0.3), 0 0 0 6px rgba(63,63,70,0.12); }
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.04); }
       }
       .offer-cart-enter { animation: offer-cart-up 0.35s cubic-bezier(0.22,1,0.36,1) both; }
-      .offer-cta-pulse { animation: offer-cta-pulse 0.9s ease-in-out 2; }
+      .offer-cta-pulse { animation: offer-cta-pulse 0.9s ease-in-out 2; will-change: transform; }
+      @media (prefers-reduced-motion: reduce) {
+        .offer-cart-enter, .offer-cta-pulse { animation: none; }
+      }
     `;
     document.head.appendChild(style);
   }, []);
@@ -343,6 +346,11 @@ export default function AdsOfferBook() {
   useOfferFont();
   useOfferCtaStyles();
   usePreloadOfferImages();
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('offer-mobile-noscrollbar', 'offer-page-root');
+    return () => root.classList.remove('offer-mobile-noscrollbar', 'offer-page-root');
+  }, []);
   const [activeCategory, setActiveCategory] = useState<AdsOfferCategoryId>('repair');
   const [cart, setCart] = useState<AdsOfferService[]>([]);
   const [checkoutServices, setCheckoutServices] = useState<AdsOfferService[]>([]);
@@ -484,24 +492,16 @@ export default function AdsOfferBook() {
 
   return (
     <div
-      className="min-h-screen antialiased"
+      className="offer-page min-h-screen antialiased"
       style={{ color: INK, fontFamily: OFFER_FONT, backgroundColor: SURFACE }}
     >
       <OfferImageWarmCache />
       {/* ——— Mobile header ——— */}
       <header
-        className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur lg:hidden"
+        className="offer-sticky-header sticky top-0 z-40 border-b lg:hidden"
         style={{ borderColor: LINE }}
       >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
-          <Link
-            to="/"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border bg-white"
-            style={{ borderColor: LINE }}
-            aria-label="Back to home"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
           <Link to="/" aria-label="ElevenRO home">
             <BrandMark size="sm" />
           </Link>
@@ -518,7 +518,7 @@ export default function AdsOfferBook() {
 
       {/* ——— Desktop header ——— */}
       <header
-        className="sticky top-0 z-40 hidden border-b bg-white/95 backdrop-blur lg:block"
+        className="offer-sticky-header sticky top-0 z-40 hidden border-b lg:block"
         style={{ borderColor: LINE }}
       >
         <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-8 px-6">
@@ -576,7 +576,7 @@ export default function AdsOfferBook() {
             Water purifier service from ₹199
           </h1>
           <p className="mt-1.5 text-[13px] leading-snug" style={{ color: MUTED }}>
-            Clear prices · No hike on the final booking page · Book in 2 minutes
+            Clear prices · No hike on the final booking page · Book in 10 seconds
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <span
@@ -664,7 +664,7 @@ export default function AdsOfferBook() {
               <h2 className="mb-3 hidden text-[15px] font-bold lg:block">Choose service type</h2>
 
               {/* Mobile category strip */}
-              <div className="-mx-0.5 flex gap-2 overflow-x-auto px-0.5 py-0.5 lg:hidden">
+              <div className="-mx-0.5 flex gap-2 overflow-x-auto px-0.5 py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden lg:hidden">
                 {ADS_OFFER_CATEGORIES.map((cat) => {
                   const active = cat.id === activeCategory;
                   return (
@@ -874,9 +874,9 @@ export default function AdsOfferBook() {
                               View details
                             </button>
                           </div>
-                          <div className="relative shrink-0 pb-3">
+                          <div className="flex w-[6.75rem] shrink-0 flex-col items-center sm:w-[9rem]">
                             <div
-                              className="overflow-hidden rounded-2xl ring-2"
+                              className="w-full overflow-hidden rounded-2xl ring-2"
                               style={{
                                 ['--tw-ring-color' as string]: added ? ACCENT : LINE,
                               }}
@@ -884,13 +884,13 @@ export default function AdsOfferBook() {
                               <ServicePhoto
                                 src={service.image}
                                 title={service.title}
-                                className="h-[6.75rem] w-[6.75rem] rounded-none sm:h-[9rem] sm:w-[9rem]"
+                                className="h-[6.75rem] w-full rounded-none sm:h-[9rem]"
                               />
                             </div>
                             <button
                               type="button"
                               onClick={() => handleToggle(service)}
-                              className="absolute -bottom-0.5 left-1/2 z-10 flex min-w-[4.75rem] -translate-x-1/2 items-center justify-center gap-1 rounded-lg border px-3.5 py-1.5 text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition-colors duration-150 ease-out active:opacity-80"
+                              className="relative z-10 -mt-3 flex h-8 w-[5.35rem] items-center justify-center gap-1 rounded-lg border text-[13px] font-bold shadow-[0_2px_8px_rgba(0,0,0,0.1)] transition-colors duration-150 ease-out active:opacity-80"
                               style={{
                                 borderColor: ACCENT,
                                 color: added ? 'white' : ACCENT,
@@ -1219,22 +1219,32 @@ export default function AdsOfferBook() {
               <p className="text-[13px] leading-relaxed" style={{ color: MUTED }}>
                 Water purifier service, repair, installation and uninstallation across Bangalore.
               </p>
-              <a
-                href={PHONE_HREF}
-                className="inline-flex items-center gap-2 text-[14px] font-bold"
-                style={{ color: INK }}
-              >
-                <Phone className="h-4 w-4" />
-                {PHONE_DISPLAY}
-              </a>
-              <a
-                href="tel:+918792467611"
-                className="inline-flex items-center gap-2 text-[14px] font-bold"
-                style={{ color: INK }}
-              >
-                <Phone className="h-4 w-4" />
-                8792467611
-              </a>
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2">
+                <a
+                  href={PHONE_HREF}
+                  className="inline-flex items-center gap-2 text-[14px] font-bold"
+                  style={{ color: INK }}
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  {PHONE_DISPLAY}
+                </a>
+                <a
+                  href="tel:+918792467611"
+                  className="inline-flex items-center gap-2 text-[14px] font-bold"
+                  style={{ color: INK }}
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  8792467611
+                </a>
+                <a
+                  href="mailto:mail@elevenro.com"
+                  className="inline-flex items-center gap-2 text-[14px] font-bold"
+                  style={{ color: INK }}
+                >
+                  <Mail className="h-4 w-4 shrink-0" />
+                  mail@elevenro.com
+                </a>
+              </div>
             </div>
 
             <nav
@@ -1328,7 +1338,7 @@ export default function AdsOfferBook() {
       )}
 
       {detailsService && (
-        <div className="fixed inset-0 z-50">
+        <div className="offer-overlay fixed inset-0 z-50">
           <button
             type="button"
             className="absolute inset-0 bg-black/45"
@@ -1427,7 +1437,7 @@ export default function AdsOfferBook() {
       {checkoutOpen && checkoutServices.length > 0 && (
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-[60] bg-white" aria-busy="true" />
+            <div className="offer-overlay fixed inset-0 z-[60] bg-white" aria-busy="true" />
           }
         >
           <AdsOfferCheckout
@@ -1453,7 +1463,7 @@ export default function AdsOfferBook() {
       )}
 
       {legalDoc && (
-        <div className="fixed inset-0 z-[70] flex flex-col bg-white" style={{ fontFamily: OFFER_FONT }}>
+        <div className="offer-overlay fixed inset-0 z-[70] flex flex-col bg-white" style={{ fontFamily: OFFER_FONT }}>
           <div
             className="flex h-14 shrink-0 items-center gap-3 border-b px-4"
             style={{ borderColor: LINE }}
