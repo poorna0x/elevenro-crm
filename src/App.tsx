@@ -102,7 +102,7 @@ const App = () => (
                 <Route path="/booking" element={<Navigate to="/book" replace />} />
                 {/* Google Ads landing — separate offer prices; main site keeps ₹399/₹499 */}
                 <Route path="/offer" element={<AdsOfferBook />} />
-                <Route path="/gads" element={<Navigate to="/offer" replace />} />
+                <Route path="/gads" element={<AdsOfferBook />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/privacy-request" element={<PrivacyDataRequestPage />} />
                 <Route path="/terms-of-service" element={<TermsOfService />} />

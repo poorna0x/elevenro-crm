@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
   Check,
@@ -520,9 +519,7 @@ export default function AdsOfferBook() {
         style={{ borderColor: LINE }}
       >
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4">
-          <Link to="/" aria-label="ElevenRO home">
-            <BrandMark size="sm" />
-          </Link>
+          <BrandMark size="sm" />
           <a
             href={PHONE_HREF}
             className="inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold text-white shadow-sm"
@@ -540,9 +537,7 @@ export default function AdsOfferBook() {
         style={{ borderColor: LINE }}
       >
         <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-8 px-6">
-          <Link to="/" aria-label="ElevenRO home">
-            <BrandMark size="lg" />
-          </Link>
+          <BrandMark size="lg" />
           <div className="flex items-center gap-3">
             <a
               href={PHONE_HREF}
