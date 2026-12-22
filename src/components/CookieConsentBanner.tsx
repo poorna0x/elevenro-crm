@@ -7,6 +7,7 @@ import { shouldIndexPath } from '@/lib/publicSiteSeo';
 /** Bottom banner: analytics cookies only after explicit accept. Public site only. */
 export default function CookieConsentBanner() {
   const { pathname } = useLocation();
+  const stayOnOffer = pathname === '/offer' || pathname === '/gads';
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -25,13 +26,19 @@ export default function CookieConsentBanner() {
         <p className="text-sm text-muted-foreground leading-snug text-center sm:text-left">
           We use essential cookies to run this site. Optional analytics (Google Analytics) help us
           improve the website — only if you accept.{' '}
-          <Link to="/cookie-policy" className="text-primary underline underline-offset-2">
-            Cookie Policy
-          </Link>
-          {' · '}
-          <Link to="/privacy-policy" className="text-primary underline underline-offset-2">
-            Privacy Policy
-          </Link>
+          {stayOnOffer ? (
+            <>Cookie and privacy details are in the page footer.</>
+          ) : (
+            <>
+              <Link to="/cookie-policy" className="text-primary underline underline-offset-2">
+                Cookie Policy
+              </Link>
+              {' · '}
+              <Link to="/privacy-policy" className="text-primary underline underline-offset-2">
+                Privacy Policy
+              </Link>
+            </>
+          )}
         </p>
         <div className="flex w-full max-w-sm justify-center gap-2 sm:max-w-none sm:w-auto sm:shrink-0">
           <Button
