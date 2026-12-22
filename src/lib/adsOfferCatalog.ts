@@ -99,7 +99,7 @@ export const ADS_OFFER_SERVICES: AdsOfferService[] = [
   },
 ];
 
-export type AdsOfferBrand = { id: string; name: string; image: string };
+export type AdsOfferBrand = { id: string; name: string; image?: string };
 
 /** Brands ElevenRO services — logo tiles above FAQs (matches soft brand strip). */
 export const ADS_OFFER_BRANDS_SERVICED: AdsOfferBrand[] = [
@@ -127,6 +127,7 @@ export const ADS_OFFER_BRANDS_UNSUPPORTED: AdsOfferBrand[] = [
   { id: 'tata-swach', name: 'Tata Swach', image: '/offer/brands/tata-swach.png?v=4' },
   { id: 'drink-prime', name: 'DrinkPrime', image: '/offer/brands/drink-prime.svg?v=5' },
   { id: 'rento-mojo', name: 'RentoMojo', image: '/offer/brands/rento-mojo.svg?v=5' },
+  { id: 'rented-models', name: 'Any rented models' },
 ];
 
 /** @deprecated use ADS_OFFER_BRANDS_SERVICED */
@@ -175,7 +176,7 @@ export const ADS_OFFER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Which water purifier brands do you service?',
-    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells, Eureka Forbes, Kinsco, Aqua Fresh, Purosis, Blue Star, LG, AO Smith, V-Guard, Native, Urban Company and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo, Tata Swach, DrinkPrime or RentoMojo units. Share your brand and model at booking so we can prepare.',
+    a: 'We service common RO, UV and UF units including Aquaguard, Kent, Pureit, Livpure, Havells, Eureka Forbes, Kinsco, Aqua Fresh, Purosis, Blue Star, LG, AO Smith, V-Guard, Native, Urban Company and similar wall-mounted or under-sink purifiers. We do not currently service Xiaomi, Cuckoo, Tata Swach, DrinkPrime or RentoMojo units. We also do not service or install any rented models. Share your brand and model at booking so we can prepare.',
   },
   {
     q: 'Do you offer same-day service in Bangalore?',

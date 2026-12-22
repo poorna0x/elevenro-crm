@@ -217,7 +217,7 @@ function usePreloadOfferImages() {
       '/offer/process-repair.jpg?v=1',
       '/offer/promise-tech.jpg?v=1',
       '/offer/promise-verified.jpg?v=1',
-    ];
+    ].filter((url): url is string => Boolean(url));
 
     preloadOfferThumbs(thumbs);
     thumbs.forEach((url) => {
@@ -307,15 +307,33 @@ function BrandLogoGrid({
               ? 'flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#ECEEF2] px-1.5 py-2 sm:rounded-2xl sm:px-2.5 sm:py-2.5'
               : 'flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#ECEEF2] px-3 py-3 sm:aspect-[5/3] sm:px-4'
           }
-          title={brand.name}
+          title={brand.id === 'rented-models' ? 'Any rented models — we do not service or install' : brand.name}
         >
-          <img
-            src={brand.image}
-            alt={`${brand.name} logo`}
-            className={dense ? 'max-h-[72%] max-w-full object-contain' : 'max-h-full max-w-full object-contain'}
-            loading="eager"
-            decoding="async"
-          />
+          {brand.image ? (
+            <img
+              src={brand.image}
+              alt={`${brand.name} logo`}
+              className={dense ? 'max-h-[72%] max-w-full object-contain' : 'max-h-full max-w-full object-contain'}
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <span
+              className={
+                dense
+                  ? 'px-1 text-center text-[11px] font-semibold leading-tight tracking-[-0.01em] sm:text-[12px]'
+                  : 'px-1 text-center text-[12px] font-semibold leading-tight tracking-[-0.01em] sm:text-[14px]'
+              }
+              style={{ color: INK }}
+            >
+              <span className="block">{brand.name}</span>
+              {brand.id === 'rented-models' ? (
+                <span className="mt-0.5 block text-[10px] font-medium sm:text-[11px]" style={{ color: MUTED }}>
+                  No service or install
+                </span>
+              ) : null}
+            </span>
+          )}
         </div>
       ))}
       {showMore && (
