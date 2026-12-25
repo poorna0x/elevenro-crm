@@ -3561,7 +3561,7 @@ const Booking: React.FC = () => {
                         className="flex items-center gap-2 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 transition-transform duration-300 hover:scale-105"
                       >
                         <Phone className="w-4 h-4" />
-                        Call: +91-8884944288
+                        Call: +91-9880693311
                       </Button>
                       <Button 
                         onClick={() => {

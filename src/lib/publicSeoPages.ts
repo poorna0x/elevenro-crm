@@ -246,7 +246,7 @@ const STATIC_PAGE_SEO: Record<string, Partial<Record<PublicSiteKey, RouteSeo>>> 
   '/book': {
     hydrogenro: {
       title: 'Book RO, Commercial Plant or Softener Service | Hydrogen RO',
-      description: 'Book home RO, commercial 25/50/500/1000 LPH plant or new water softener installation. Bengaluru and up to 250 km. Call +91-8884944288.',
+      description: 'Book home RO, commercial 25/50/500/1000 LPH plant or new water softener installation. Bengaluru and up to 250 km. Call +91-9886944288.',
     },
     elevenro: {
       title: 'Book RO, Commercial Plant or Softener Service | Eleven RO',
@@ -268,7 +268,7 @@ const STATIC_PAGE_SEO: Record<string, Partial<Record<PublicSiteKey, RouteSeo>>> 
   },
   '/contact': {
     hydrogenro: {
-      title: 'Contact Hydrogen RO | RO Service Bengaluru | +91-8884944288',
+      title: 'Contact Hydrogen RO | RO Service Bengaluru | +91-9886944288',
       description: 'Contact Hydrogen RO for RO water purifier service in Bengaluru. Phone, WhatsApp and email support. Same-day RO installation and repair.',
     },
     elevenro: {
