@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { SecurityProvider } from "./contexts/SecurityContext";
 import { Suspense, lazy, useEffect, useState } from "react";
@@ -59,6 +59,20 @@ const PublicPdfAuthenticityPage = lazy(() => import("./pages/PublicPdfAuthentici
 const PublicJobReviewPage = lazy(() => import("./pages/PublicJobReviewPage"));
 const TechnicianIdCard = lazy(() => import("./pages/TechnicianIdCard"));
 const PayUpi = lazy(() => import("./pages/PayUpi"));
+
+/** Old city SEO URLs outside Bengaluru no longer have pages. */
+function RetiredSeoRedirect() {
+  const { pathname } = useLocation();
+  const slug = pathname.replace(/^\//, "").replace(/\/$/, "");
+  if (
+    /^(ro-service-|ro-installation-in-|commercial-ro-plant-in-|water-softener-installation-in-|borewell-water-filter-in-|apartment-water-softener-in-|industrial-ro-plant-in-|ro-amc-in-)/.test(
+      slug
+    )
+  ) {
+    return <Navigate to="/service-areas" replace />;
+  }
+  return <NotFound />;
+}
 
 // Loading component for lazy-loaded routes
 const LoadingSpinner = () => (
@@ -145,6 +159,7 @@ const App = () => (
                   <Route key={path} path={path} element={<ServiceAreas />} />
                 ))}
 
+                <Route path="/:slug" element={<RetiredSeoRedirect />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

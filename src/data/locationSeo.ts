@@ -443,7 +443,13 @@ export const locationSeoList: LocationSEO[] = (() => {
   karnatakaSeedsToLocationSeo(KARNATAKA_DISTRICT_EXPANSION_SEEDS).forEach(add);
   karnatakaSeedsToLocationSeo(HASSAN_UDUPI_MANGALURU_LANDMARK_SEEDS).forEach(add);
   BENGALURU_ZONE_EXPANSION.forEach(add);
-  return merged;
+  return merged
+    .filter((loc) => loc.region === 'Bengaluru' || loc.slug === 'ro-service-bengaluru')
+    .map((loc) =>
+      loc.slug === 'ro-service-bengaluru'
+        ? { ...loc, region: 'Bengaluru', district: loc.district ?? 'Bengaluru Urban' }
+        : loc
+    );
 })();
 
 /** Bengaluru locality slugs for crawler bootstrap (non-Bengaluru defaults to Karnataka). */
@@ -623,7 +629,7 @@ export function buildLocationTitle(loc: LocationSEO, brandName = 'Hydrogen RO'):
   return `RO, Commercial Plant & Softener in ${loc.name} ${suffix} | ${brandName}`;
 }
 
-export function buildLocationDescription(loc: LocationSEO, brandName = 'Hydrogen RO', phone = '+91-8884944288'): string {
+export function buildLocationDescription(loc: LocationSEO, brandName = 'Hydrogen RO', phone = '+91-9886944288'): string {
   const place =
     loc.region === 'Bengaluru'
       ? `${loc.name}, Bengaluru`

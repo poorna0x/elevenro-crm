@@ -347,7 +347,6 @@ const ServiceAreas = () => {
                 { area: 'Yelahanka', pincode: '560064', time: '40 minutes' },
                 { area: 'Sarjapur', pincode: '562125', time: '45 minutes' },
                 { area: 'Budigere Cross', pincode: '562110', time: '50 minutes' },
-                { area: 'Devanahalli', pincode: '562110', time: '55 minutes' },
                 { area: 'Indiranagar', pincode: '560038', time: '20 minutes' },
                 { area: 'Marathahalli', pincode: '560037', time: '40 minutes' },
                 { area: 'BTM Layout', pincode: '560076', time: '30 minutes' },
@@ -383,7 +382,7 @@ const ServiceAreas = () => {
                   All Bengaluru Areas Covered
                 </h3>
                 <p className="text-center text-muted-foreground mb-6">
-                  We provide comprehensive RO services across all pincodes from 560001 to 560110, covering all areas of Bengaluru and parts of Kolar and Ramanagar districts.
+                  We provide comprehensive RO services across all pincodes from 560001 to 560110, covering all areas of Bengaluru.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
